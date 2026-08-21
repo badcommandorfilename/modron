@@ -1,0 +1,76 @@
+name: Publish to GitHub Pages
+
+# Manual only: publishing is a decision, not a side effect of pushing.
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: Run the test suite before publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# A project page is served from https://<user>.github.io/modron/, so the app is
+# published with that sub-path as its base href. Nothing in the repository
+# assumes it, which keeps `dotnet run` working at the root during development.
+env:
+  DOTNET_VERSION: "10.0.x"
+  PROJECT: src/Modron.Web/Modron.Web.csproj
+  BASE_PATH: /modron/
+
+# One deployment at a time. A queued run waits rather than cancelling an upload.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Test
+        if: ${{ inputs.run_tests }}
+        run: dotnet test Modron.slnx --configuration Release
+
+      - name: Publish
+        run: dotnet publish ${{ env.PROJECT }} --configuration Release --output publish
+
+      # Blazor resolves every asset against <base href>, which must match the
+      # sub-path the site is served from.
+      - name: Point the base href at the project page
+        run: |
+          sed -i 's|<base href="/" />|<base href="${{ env.BASE_PATH }}" />|' publish/wwwroot/index.html
+          grep -q '<base href="${{ env.BASE_PATH }}" />' publish/wwwroot/index.html
+
+      # Without this, Jekyll strips _framework and the app never loads.
+      - name: Disable Jekyll
+        run: touch publish/wwwroot/.nojekyll
+
+      # Pages has no SPA rewrite, so a deep link such as /modron/board would 404.
+      # Serving index.html as the 404 body hands the route back to the router.
+      - name: Add the SPA fallback
+        run: cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
