@@ -1,0 +1,653 @@
+# Seed achievements. More than one hundred goals built around habit formation:
+# show up for three days, then a week, then a month; keep going when it is
+# boring; do the avoided thing first. See docs/GAME_DESIGN.md section 7.
+#
+# Trigger kinds:
+#   skillStreak     - any one quest of the skill line reaches the streak (value)
+#   questStreak     - the named seed quest reaches the streak (questKey, value)
+#   skillCount      - total completions in the skill line (value)
+#   questCount      - total completions of the named seed quest (questKey, value)
+#   skillLevel      - the skill line reaches the level (value)
+#   characterLevel  - the character reaches the level (value)
+#   standing        - the guild reaches the standing (standing)
+#   unlocksOwned    - unlocks owned on the guild's track (value)
+#
+# A reward grants tokens in the guild of the trigger, and may grant a title.
+# An achievement never grants experience or reputation.
+
+achievements:
+  # ------------------------------------------------------------------
+  # First steps. An immediate win on day one, one for each guild.
+  # ------------------------------------------------------------------
+  - id: ach-first-cooking
+    name: First Flame
+    description: Complete your first Cooking quest. Every chef burnt something once.
+    trigger: { kind: skillCount, skillLine: cooking, value: 1 }
+    reward: { tokens: 1 }
+  - id: ach-first-provisioning
+    name: First Forage
+    description: Complete your first Provisioning quest. The larder remembers its friends.
+    trigger: { kind: skillCount, skillLine: provisioning, value: 1 }
+    reward: { tokens: 1 }
+  - id: ach-first-housekeeping
+    name: First Sweep
+    description: Complete your first Housekeeping quest. The dust never saw it coming.
+    trigger: { kind: skillCount, skillLine: housekeeping, value: 1 }
+    reward: { tokens: 1 }
+  - id: ach-first-scholar
+    name: First Page
+    description: Complete your first Scholar quest. All of it starts here.
+    trigger: { kind: skillCount, skillLine: scholar, value: 1 }
+    reward: { tokens: 1 }
+  - id: ach-first-ledger
+    name: First Reckoning
+    description: Complete your first Ledger quest. The envelope was never as heavy as it looked.
+    trigger: { kind: skillCount, skillLine: ledger, value: 1 }
+    reward: { tokens: 1 }
+  - id: ach-first-apothecary
+    name: First Watch
+    description: Complete your first Apothecary quest. Care work, counted from the start.
+    trigger: { kind: skillCount, skillLine: apothecary, value: 1 }
+    reward: { tokens: 1 }
+
+  # ------------------------------------------------------------------
+  # The Kitchen (cooking)
+  # ------------------------------------------------------------------
+  - id: ach-kitchen-streak-3
+    name: Mise en Place
+    description: Cook three days in a row. Starting is the hardest part, and you started three times.
+    trigger: { kind: skillStreak, skillLine: cooking, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-kitchen-streak-7
+    name: A Week at the Stove
+    description: Seven consecutive days of cooking. The pan no longer judges you.
+    trigger: { kind: skillStreak, skillLine: cooking, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-kitchen-streak-14
+    name: Fortnight of Flavour
+    description: Fourteen days without missing. This is what a habit feels like from the inside.
+    trigger: { kind: skillStreak, skillLine: cooking, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-kitchen-streak-30
+    name: The Unbroken Apron
+    description: Thirty days straight. The takeaway menus have filed for neglect.
+    trigger: { kind: skillStreak, skillLine: cooking, value: 30 }
+    reward: { tokens: 5, title: Kitchen Regular }
+  - id: ach-kitchen-count-10
+    name: Ten Dinners Deep
+    description: Ten cooking quests completed, ever. Repetition is the whole trick.
+    trigger: { kind: skillCount, skillLine: cooking, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-kitchen-count-50
+    name: Half a Hundred Suppers
+    description: Fifty cooking quests. Somewhere in there, it stopped being hard.
+    trigger: { kind: skillCount, skillLine: cooking, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-kitchen-count-100
+    name: Centennial Chef
+    description: One hundred cooking quests. Your past self would not believe this number.
+    trigger: { kind: skillCount, skillLine: cooking, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-kitchen-count-250
+    name: Feeder of the Flock
+    description: Two hundred and fifty cooking quests. A family runs on this.
+    trigger: { kind: skillCount, skillLine: cooking, value: 250 }
+    reward: { tokens: 6, title: Feeder of the Flock }
+  - id: ach-kitchen-friendly
+    name: Known at the Kitchen
+    description: Reach Friendly with The Kitchen. They save you the good cuts now.
+    trigger: { kind: standing, skillLine: cooking, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-kitchen-honored
+    name: Trusted with the Good Knives
+    description: Reach Honored with The Kitchen. The drawer is no longer locked.
+    trigger: { kind: standing, skillLine: cooking, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-kitchen-revered
+    name: The Stove Answers to You
+    description: Reach Revered with The Kitchen. Guests have started asking how.
+    trigger: { kind: standing, skillLine: cooking, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-kitchen-exalted
+    name: Master of the Kitchen
+    description: Reach Exalted with The Kitchen. The work is mastered, and dinner proves it nightly.
+    trigger: { kind: standing, skillLine: cooking, standing: exalted }
+    reward: { tokens: 5, title: Master of the Kitchen }
+  - id: ach-kitchen-level-5
+    name: Five Rings of the Burner
+    description: Cooking skill level 5. About three weeks of honest dinners.
+    trigger: { kind: skillLevel, skillLine: cooking, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-kitchen-level-10
+    name: Ten Course Talent
+    description: Cooking skill level 10. A season of showing up, on a plate.
+    trigger: { kind: skillLevel, skillLine: cooking, value: 10 }
+    reward: { tokens: 4, title: Seasoned Cook }
+  - id: ach-kitchen-owned-3
+    name: Collector of Recipes
+    description: Own three unlocks from The Kitchen stall.
+    trigger: { kind: unlocksOwned, skillLine: cooking, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-kitchen-owned-6
+    name: The Growing Cookbook
+    description: Own six unlocks from The Kitchen stall. The shelf is filling up.
+    trigger: { kind: unlocksOwned, skillLine: cooking, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # The Larder (provisioning)
+  # ------------------------------------------------------------------
+  - id: ach-larder-streak-3
+    name: Three Trips to the Well
+    description: Three days of provisioning in a row. The larder notices.
+    trigger: { kind: skillStreak, skillLine: provisioning, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-larder-streak-7
+    name: The Steady Supply Line
+    description: A week of unbroken supply work. Armies have marched on less.
+    trigger: { kind: skillStreak, skillLine: provisioning, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-larder-streak-14
+    name: Quartermaster's Fortnight
+    description: Fourteen days of keeping the stores full. Nobody ran out of anything, and nobody noticed. That is the job.
+    trigger: { kind: skillStreak, skillLine: provisioning, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-larder-streak-30
+    name: The Never-Empty Shelf
+    description: Thirty consecutive days of provisioning. The house forgot what "we're out of it" means.
+    trigger: { kind: skillStreak, skillLine: provisioning, value: 30 }
+    reward: { tokens: 5, title: Provisioner Royal }
+  - id: ach-larder-count-10
+    name: Ten Hauls Home
+    description: Ten provisioning quests done. The bags remember.
+    trigger: { kind: skillCount, skillLine: provisioning, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-larder-count-50
+    name: Fifty Forays
+    description: Fifty provisioning quests. You have opinions about trolley wheels now.
+    trigger: { kind: skillCount, skillLine: provisioning, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-larder-count-100
+    name: The Hundredth Gathering
+    description: One hundred provisioning quests. A gatherer of true renown.
+    trigger: { kind: skillCount, skillLine: provisioning, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-larder-count-250
+    name: Keeper of the Deep Stores
+    description: Two hundred and fifty provisioning quests. Winter holds no fear.
+    trigger: { kind: skillCount, skillLine: provisioning, value: 250 }
+    reward: { tokens: 6, title: Keeper of the Deep Stores }
+  - id: ach-larder-friendly
+    name: Nodded at by The Larder
+    description: Reach Friendly with The Larder. The gathering is becoming a habit.
+    trigger: { kind: standing, skillLine: provisioning, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-larder-honored
+    name: First Pick of the Crates
+    description: Reach Honored with The Larder. The supply lines are reliable.
+    trigger: { kind: standing, skillLine: provisioning, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-larder-revered
+    name: The Larder Keeps Your Chair
+    description: Reach Revered with The Larder. Gathering is now a strength.
+    trigger: { kind: standing, skillLine: provisioning, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-larder-exalted
+    name: Master of the Larder
+    description: Reach Exalted with The Larder. Nothing runs short on your watch.
+    trigger: { kind: standing, skillLine: provisioning, standing: exalted }
+    reward: { tokens: 5, title: Master of the Larder }
+  - id: ach-larder-level-5
+    name: Five Baskets High
+    description: Provisioning skill level 5. Gathering, refined.
+    trigger: { kind: skillLevel, skillLine: provisioning, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-larder-level-10
+    name: The Tenfold Larder
+    description: Provisioning skill level 10. A profession, not a chore.
+    trigger: { kind: skillLevel, skillLine: provisioning, value: 10 }
+    reward: { tokens: 4, title: Master Forager }
+  - id: ach-larder-owned-3
+    name: Well-Equipped Forager
+    description: Own three unlocks from The Larder stall.
+    trigger: { kind: unlocksOwned, skillLine: provisioning, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-larder-owned-6
+    name: The Full Kit
+    description: Own six unlocks from The Larder stall.
+    trigger: { kind: unlocksOwned, skillLine: provisioning, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # The Household (housekeeping)
+  # ------------------------------------------------------------------
+  - id: ach-household-streak-3
+    name: Three Clean Sunsets
+    description: Three days of housekeeping in a row. Entropy takes its first loss.
+    trigger: { kind: skillStreak, skillLine: housekeeping, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-household-streak-7
+    name: A Week Against the Chaos
+    description: Seven straight days of keeping the sanctuary. The mess is in retreat.
+    trigger: { kind: skillStreak, skillLine: housekeeping, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-household-streak-14
+    name: Fourteen Days of Order
+    description: Two weeks unbroken. The flat surfaces are still flat. Witchcraft.
+    trigger: { kind: skillStreak, skillLine: housekeeping, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-household-streak-30
+    name: Warden of the Thirty Days
+    description: Thirty consecutive days of housekeeping. The house is a place to rest because you made it one, daily.
+    trigger: { kind: skillStreak, skillLine: housekeeping, value: 30 }
+    reward: { tokens: 5, title: Warden of the Hearth }
+  - id: ach-household-count-10
+    name: Ten Rounds Against the Mess
+    description: Ten housekeeping quests done. The mop salutes.
+    trigger: { kind: skillCount, skillLine: housekeeping, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-household-count-50
+    name: Fifty Sweeps
+    description: Fifty housekeeping quests. The dust bunnies tell stories about you to frighten their young.
+    trigger: { kind: skillCount, skillLine: housekeeping, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-household-count-100
+    name: Hundred-Handed Keeper
+    description: One hundred housekeeping quests. Maintenance work, made visible at last.
+    trigger: { kind: skillCount, skillLine: housekeeping, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-household-count-250
+    name: The Eternal Vigil
+    description: Two hundred and fifty housekeeping quests. The work is never finished, and you showed up anyway. That is the whole point.
+    trigger: { kind: skillCount, skillLine: housekeeping, value: 250 }
+    reward: { tokens: 6, title: Sentinel of the Sanctuary }
+  - id: ach-household-friendly
+    name: On Speaking Terms with the Broom
+    description: Reach Friendly with The Household.
+    trigger: { kind: standing, skillLine: housekeeping, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-household-honored
+    name: Honored by The Household
+    description: Reach Honored with The Household. The tidying is reliable now.
+    trigger: { kind: standing, skillLine: housekeeping, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-household-revered
+    name: The House Holds Its Breath
+    description: Reach Revered with The Household. Order is a strength of yours.
+    trigger: { kind: standing, skillLine: housekeeping, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-household-exalted
+    name: Master of the Household
+    description: Reach Exalted with The Household. This house runs on rails you laid.
+    trigger: { kind: standing, skillLine: housekeeping, standing: exalted }
+    reward: { tokens: 5, title: Master of the Household }
+  - id: ach-household-level-5
+    name: Five Floors Up
+    description: Housekeeping skill level 5. Repetition, rewarded.
+    trigger: { kind: skillLevel, skillLine: housekeeping, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-household-level-10
+    name: The Ten-Broom Salute
+    description: Housekeeping skill level 10. A craftsman of calm.
+    trigger: { kind: skillLevel, skillLine: housekeeping, value: 10 }
+    reward: { tokens: 4, title: Keeper of Order }
+  - id: ach-household-owned-3
+    name: Tools of the Trade
+    description: Own three unlocks from The Household stall.
+    trigger: { kind: unlocksOwned, skillLine: housekeeping, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-household-owned-6
+    name: A Well-Stocked Cupboard
+    description: Own six unlocks from The Household stall.
+    trigger: { kind: unlocksOwned, skillLine: housekeeping, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # The Study (scholar)
+  # ------------------------------------------------------------------
+  - id: ach-study-streak-3
+    name: Three Pages In
+    description: Three days of study in a row. Five minutes counts. It always counted.
+    trigger: { kind: skillStreak, skillLine: scholar, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-study-streak-7
+    name: The Seven Day Scholar
+    description: A week of unbroken practice. Talent is showing up, repeated.
+    trigger: { kind: skillStreak, skillLine: scholar, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-study-streak-14
+    name: Fortnight of Focus
+    description: Fourteen straight days of study. The book opens itself now.
+    trigger: { kind: skillStreak, skillLine: scholar, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-study-streak-30
+    name: The Month of Letters
+    description: Thirty days of study without a gap. This is how people become the thing they wanted to be.
+    trigger: { kind: skillStreak, skillLine: scholar, value: 30 }
+    reward: { tokens: 5, title: Devoted Scholar }
+  - id: ach-study-count-10
+    name: Ten Lessons Down
+    description: Ten scholar quests completed.
+    trigger: { kind: skillCount, skillLine: scholar, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-study-count-50
+    name: Fifty Chapters
+    description: Fifty scholar quests. The pile of finished work is taller than the pile of dread.
+    trigger: { kind: skillCount, skillLine: scholar, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-study-count-100
+    name: The Hundredth Lesson
+    description: One hundred scholar quests. Learning as a way of life.
+    trigger: { kind: skillCount, skillLine: scholar, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-study-count-250
+    name: Loremaster of the House
+    description: Two hundred and fifty scholar quests. The Study proposes a statue.
+    trigger: { kind: skillCount, skillLine: scholar, value: 250 }
+    reward: { tokens: 6, title: Loremaster }
+  - id: ach-study-friendly
+    name: A Familiar Face at The Study
+    description: Reach Friendly with The Study.
+    trigger: { kind: standing, skillLine: scholar, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-study-honored
+    name: Honored in the Reading Room
+    description: Reach Honored with The Study. Practice is reliable now.
+    trigger: { kind: standing, skillLine: scholar, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-study-revered
+    name: The Quiet Authority
+    description: Reach Revered with The Study. Learning is a strength of this house.
+    trigger: { kind: standing, skillLine: scholar, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-study-exalted
+    name: Master of the Study
+    description: Reach Exalted with The Study. Knowledge, earned slowly, kept forever.
+    trigger: { kind: standing, skillLine: scholar, standing: exalted }
+    reward: { tokens: 5, title: Master of the Study }
+  - id: ach-study-level-5
+    name: Five Volumes Bound
+    description: Scholar skill level 5.
+    trigger: { kind: skillLevel, skillLine: scholar, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-study-level-10
+    name: The Tenth Tome
+    description: Scholar skill level 10. A season of study, shelved with pride.
+    trigger: { kind: skillLevel, skillLine: scholar, value: 10 }
+    reward: { tokens: 4, title: Sage }
+  - id: ach-study-owned-3
+    name: A Student's Satchel
+    description: Own three unlocks from The Study stall.
+    trigger: { kind: unlocksOwned, skillLine: scholar, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-study-owned-6
+    name: The Private Library
+    description: Own six unlocks from The Study stall.
+    trigger: { kind: unlocksOwned, skillLine: scholar, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # The Counting House (ledger)
+  # ------------------------------------------------------------------
+  - id: ach-counting-streak-3
+    name: Three Envelopes Opened
+    description: Three days of ledger work in a row. The avoided thing, faced thrice.
+    trigger: { kind: skillStreak, skillLine: ledger, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-counting-streak-7
+    name: A Week in the Black
+    description: Seven straight days of paperwork courage. The inbox flinched.
+    trigger: { kind: skillStreak, skillLine: ledger, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-counting-streak-14
+    name: Fourteen Days of Reckoning
+    description: Two weeks without dodging a single ledger quest. Unprecedented. Auditable.
+    trigger: { kind: skillStreak, skillLine: ledger, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-counting-streak-30
+    name: The Iron Ledger
+    description: Thirty consecutive days of the work you dread most. This is the hardest achievement in the book, and you have it.
+    trigger: { kind: skillStreak, skillLine: ledger, value: 30 }
+    reward: { tokens: 6, title: The Unavoidable }
+  - id: ach-counting-count-10
+    name: Ten Debts to Dread, Paid
+    description: Ten ledger quests completed. Each one was smaller than it looked.
+    trigger: { kind: skillCount, skillLine: ledger, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-counting-count-50
+    name: Fifty Stamped and Filed
+    description: Fifty ledger quests. Bureaucracy studies your technique.
+    trigger: { kind: skillCount, skillLine: ledger, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-counting-count-100
+    name: The Hundred Seal
+    description: One hundred ledger quests. Nothing is late any more.
+    trigger: { kind: skillCount, skillLine: ledger, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-counting-count-250
+    name: Chancellor of the Kitchen Table
+    description: Two hundred and fifty ledger quests. The paperwork fears the sound of your chair.
+    trigger: { kind: skillCount, skillLine: ledger, value: 250 }
+    reward: { tokens: 6, title: Chancellor }
+  - id: ach-counting-friendly
+    name: Recognised at the Counting House
+    description: Reach Friendly with The Counting House.
+    trigger: { kind: standing, skillLine: ledger, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-counting-honored
+    name: Honored Among Clerks
+    description: Reach Honored with The Counting House. The bills are handled, reliably.
+    trigger: { kind: standing, skillLine: ledger, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-counting-revered
+    name: The Books Balance Themselves
+    description: Reach Revered with The Counting House. Not actually. But it feels that way now.
+    trigger: { kind: standing, skillLine: ledger, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-counting-exalted
+    name: Master of the Counting House
+    description: Reach Exalted with The Counting House. The most avoided work, mastered.
+    trigger: { kind: standing, skillLine: ledger, standing: exalted }
+    reward: { tokens: 5, title: Master of the Counting House }
+  - id: ach-counting-level-5
+    name: Five Figure Discipline
+    description: Ledger skill level 5.
+    trigger: { kind: skillLevel, skillLine: ledger, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-counting-level-10
+    name: Decimal Devotion
+    description: Ledger skill level 10. Consistency where it costs the most.
+    trigger: { kind: skillLevel, skillLine: ledger, value: 10 }
+    reward: { tokens: 4, title: High Steward }
+  - id: ach-counting-owned-3
+    name: The Clerk's Kit
+    description: Own three unlocks from The Counting House stall.
+    trigger: { kind: unlocksOwned, skillLine: ledger, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-counting-owned-6
+    name: An Office in Order
+    description: Own six unlocks from The Counting House stall.
+    trigger: { kind: unlocksOwned, skillLine: ledger, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # The Infirmary (apothecary)
+  # ------------------------------------------------------------------
+  - id: ach-infirmary-streak-3
+    name: Three Doses True
+    description: Three days of care work in a row. Health is a habit before it is anything else.
+    trigger: { kind: skillStreak, skillLine: apothecary, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-infirmary-streak-7
+    name: The Careful Week
+    description: Seven straight days of apothecary work. Nobody was left behind.
+    trigger: { kind: skillStreak, skillLine: apothecary, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-infirmary-streak-14
+    name: Fourteen Nights of Watch
+    description: Two unbroken weeks of care. The quiet work that holds everything else up.
+    trigger: { kind: skillStreak, skillLine: apothecary, value: 14 }
+    reward: { tokens: 3 }
+  - id: ach-infirmary-streak-30
+    name: The Shepherd's Month
+    description: Thirty consecutive days of care work. This is love with a checklist.
+    trigger: { kind: skillStreak, skillLine: apothecary, value: 30 }
+    reward: { tokens: 5, title: The Watchful }
+  - id: ach-infirmary-count-10
+    name: Ten Rounds of the Ward
+    description: Ten apothecary quests completed.
+    trigger: { kind: skillCount, skillLine: apothecary, value: 10 }
+    reward: { tokens: 1 }
+  - id: ach-infirmary-count-50
+    name: Fifty Draughts Poured
+    description: Fifty apothecary quests. Steady hands, steady heart.
+    trigger: { kind: skillCount, skillLine: apothecary, value: 50 }
+    reward: { tokens: 3 }
+  - id: ach-infirmary-count-100
+    name: The Hundred Bandages
+    description: One hundred apothecary quests. Care work is real work, and here is the proof.
+    trigger: { kind: skillCount, skillLine: apothecary, value: 100 }
+    reward: { tokens: 4 }
+  - id: ach-infirmary-count-250
+    name: Matron of the Long Watch
+    description: Two hundred and fifty apothecary quests. The Infirmary lights a candle for you.
+    trigger: { kind: skillCount, skillLine: apothecary, value: 250 }
+    reward: { tokens: 6, title: Matron of the Long Watch }
+  - id: ach-infirmary-friendly
+    name: Welcome at the Infirmary
+    description: Reach Friendly with The Infirmary.
+    trigger: { kind: standing, skillLine: apothecary, standing: friendly }
+    reward: { tokens: 1 }
+  - id: ach-infirmary-honored
+    name: Honored by the Healers
+    description: Reach Honored with The Infirmary. The medication routine holds.
+    trigger: { kind: standing, skillLine: apothecary, standing: honored }
+    reward: { tokens: 2 }
+  - id: ach-infirmary-revered
+    name: The Steady Pulse
+    description: Reach Revered with The Infirmary. Care is a strength of this house.
+    trigger: { kind: standing, skillLine: apothecary, standing: revered }
+    reward: { tokens: 3 }
+  - id: ach-infirmary-exalted
+    name: Master of the Infirmary
+    description: Reach Exalted with The Infirmary. Mastery of the highest-stakes track.
+    trigger: { kind: standing, skillLine: apothecary, standing: exalted }
+    reward: { tokens: 5, title: Master of the Infirmary }
+  - id: ach-infirmary-level-5
+    name: Five Vials Deep
+    description: Apothecary skill level 5.
+    trigger: { kind: skillLevel, skillLine: apothecary, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-infirmary-level-10
+    name: The Tenth Tincture
+    description: Apothecary skill level 10.
+    trigger: { kind: skillLevel, skillLine: apothecary, value: 10 }
+    reward: { tokens: 4, title: Physician of the House }
+  - id: ach-infirmary-owned-3
+    name: A Stocked Satchel
+    description: Own three unlocks from The Infirmary stall.
+    trigger: { kind: unlocksOwned, skillLine: apothecary, value: 3 }
+    reward: { tokens: 1 }
+  - id: ach-infirmary-owned-6
+    name: The Full Dispensary
+    description: Own six unlocks from The Infirmary stall.
+    trigger: { kind: unlocksOwned, skillLine: apothecary, value: 6 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # Specific quests, the habits this household most needs
+  # ------------------------------------------------------------------
+  - id: ach-lunchbox-streak-5
+    name: The Night-Before Doctrine
+    description: A five day streak on packing the lunchboxes. Five calm mornings, bought the evening before.
+    trigger: { kind: questStreak, questKey: quest-lunchboxes, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-lunchbox-streak-20
+    name: Rations Sergeant
+    description: A twenty day streak on the lunchboxes. The school run has never seen such logistics.
+    trigger: { kind: questStreak, questKey: quest-lunchboxes, value: 20 }
+    reward: { tokens: 4, title: Rations Sergeant }
+  - id: ach-meal-streak-7
+    name: Seven Suppers Standing
+    description: A seven day streak on the evening meal. A week of the family eating like it matters.
+    trigger: { kind: questStreak, questKey: quest-evening-meal, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-meal-streak-30
+    name: The Thirty Night Feast
+    description: A thirty day streak on the evening meal. The stove suggests a holiday. Denied.
+    trigger: { kind: questStreak, questKey: quest-evening-meal, value: 30 }
+    reward: { tokens: 5, title: Feastmaster }
+  - id: ach-dishes-streak-7
+    name: No Cauldron Left Behind
+    description: A seven day streak on the dishes. The sink gleams with quiet menace.
+    trigger: { kind: questStreak, questKey: quest-dishes, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-medication-streak-7
+    name: The Reliable Draught
+    description: A seven day streak on your own medication. The single most important streak in this book.
+    trigger: { kind: questStreak, questKey: quest-medication-bren, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-medication-streak-30
+    name: Thirty Days, Thirty Doses
+    description: A thirty day streak on your own medication. Everything else is easier because of this one.
+    trigger: { kind: questStreak, questKey: quest-medication-bren, value: 30 }
+    reward: { tokens: 6, title: The Steady Flame }
+  - id: ach-father-draught-streak-7
+    name: The Elder's Evening
+    description: A seven day streak on the evening draught. He pretends not to count. He counts.
+    trigger: { kind: questStreak, questKey: quest-medication-father, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-infant-care-streak-7
+    name: Seven Dawns for the Youngest
+    description: A seven day streak of tending the youngest. He will never remember it. You will.
+    trigger: { kind: questStreak, questKey: quest-feed-and-change, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-violin-streak-7
+    name: First Chair, First Week
+    description: A seven day streak of violin practice. The neighbours have opinions and the guild does not care.
+    trigger: { kind: questStreak, questKey: quest-violin, value: 7 }
+    reward: { tokens: 2 }
+  - id: ach-violin-streak-30
+    name: The Small Virtuoso
+    description: A thirty day streak of violin practice. This is how music happens.
+    trigger: { kind: questStreak, questKey: quest-violin, value: 30 }
+    reward: { tokens: 5, title: Virtuoso in Training }
+  - id: ach-tidy-streak-5
+    name: Five Days of Found Floors
+    description: "A five day streak of tidying the bedroom. Archaeologists confirm: there was carpet all along."
+    trigger: { kind: questStreak, questKey: quest-tidy-room, value: 5 }
+    reward: { tokens: 2 }
+  - id: ach-email-streak-4
+    name: Inbox Nought
+    description: Four consecutive weeks of answering the waiting email. The correspondence has surrendered.
+    trigger: { kind: questStreak, questKey: quest-waiting-email, value: 4 }
+    reward: { tokens: 3 }
+  - id: ach-bills-count-3
+    name: Three Months Square
+    description: The household bills settled three months running. The Counting House is visibly moved.
+    trigger: { kind: questCount, questKey: quest-bills, value: 3 }
+    reward: { tokens: 3 }
+  - id: ach-groceries-count-4
+    name: A Month of Full Cupboards
+    description: "Four weekly grocery expeditions completed. Supply lines: secured."
+    trigger: { kind: questCount, questKey: quest-groceries, value: 4 }
+    reward: { tokens: 2 }
+
+  # ------------------------------------------------------------------
+  # Character milestones
+  # ------------------------------------------------------------------
+  - id: ach-level-5
+    name: Adventurer in Earnest
+    description: Reach character level 5. The tutorial island is behind you.
+    trigger: { kind: characterLevel, value: 5 }
+    reward: { title: Adventurer }
+  - id: ach-level-10
+    name: Double Digits
+    description: Reach character level 10. A season of real life, levelled.
+    trigger: { kind: characterLevel, value: 10 }
+    reward: { title: Veteran of the Household }
+  - id: ach-level-25
+    name: The Long Road Walked
+    description: Reach character level 25. Effort this permanent deserves a name this grand.
+    trigger: { kind: characterLevel, value: 25 }
+    reward: { title: Paragon of Persistence }

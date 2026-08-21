@@ -69,3 +69,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: A title and a portrait border. Nothing is late any more.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: ledger-guild-banner
+    name: Seal of the Counting House
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Break the seal and face the paperwork. For 24 hours, Counting House quests grant one extra Steward's Mark and a quarter more experience.

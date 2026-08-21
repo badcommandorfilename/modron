@@ -90,8 +90,13 @@ change it and add to it at run time. Nothing in this list is written into code.
 | Answer the waiting email | Bren | Weekly | Ledger |
 | Violin practice | Daughter | Daily | Scholar |
 | Tidy the bedroom | Daughter | Daily | Housekeeping |
+| Pack the schoolbag the night before | Daughter | Daily, school nights | Provisioning |
+| Ready for school on time | Daughter | Daily, school days | Scholar |
 | Feed and change | Son | Daily, several times | Apothecary |
 | Take medication | Father | Daily | Apothecary |
+| Do the yearly taxes | Anyone | Once, pick-up | Ledger |
+| Buy the birthday present | Anyone | Once, pick-up | Provisioning |
+| Deep clean the oven | Anyone | Once, pick-up | Housekeeping |
 
 Cooking is the most important skill line. Bren enjoyed cooking and fishing
 skill lines in games for years. A real cooking skill line that rises with each
@@ -250,7 +255,7 @@ And her screen is no longer the simple board
 ### CUS-19 See what the next week of work will buy
 
 Given the Cooking track of Bren is at Friendly and he holds 2 Chef's Marks
-When Bren opens the quartermaster on the Cooking tab
+When Bren opens the marketplace on the Cooking tab
 Then the tier 2 recipes show as needing 1 more Chef's Mark
 And the tier 3 recipes show as needing the Honored standing
 And no unlock is hidden from him
@@ -273,7 +278,7 @@ And his Chef's Marks are unchanged
 
 Given the household has a family recipe that is not in the content files
 When Bren adds an unlock named "Recipe: Nan's Christmas Pudding" to the Cooking track at the Revered standing for 8 Chef's Marks
-Then the unlock appears in the quartermaster for the party
+Then the unlock appears in the marketplace for the party
 And no application code was changed to add it
 
 ## 5. Coverage

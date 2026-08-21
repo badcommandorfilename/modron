@@ -1,0 +1,153 @@
+@page "/inventory/{IdValue:guid}"
+@inject PartyState Party
+
+<PageTitle>Modron — Inventory</PageTitle>
+
+@if (character is not { } owner)
+{
+    <h1>Inventory</h1>
+    <p>Unknown character. <a href="">Back to the roster.</a></p>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-start flex-wrap">
+        <h1>@owner.Name's Inventory</h1>
+        <a class="btn btn-outline-primary" href="character/@owner.Id.Value">📜 Character Sheet</a>
+    </div>
+    <p class="text-muted">Everything earned lives here: what @owner.Name can make, wear, spend and show off.</p>
+
+    @if (useMessage is not null)
+    {
+        <div class="alert alert-success">@useMessage</div>
+    }
+
+    @foreach (var boost in Party.ActiveBoosts())
+    {
+        var track = GameContent.TrackFor(boost.Guild);
+        <div class="alert alert-info py-2">
+            🚩 <strong>@track.TrackName boost active</strong> — @Remaining(boost.Until) remaining.
+            Quests of this guild grant +1 @track.TokenName and +25% experience.
+        </div>
+    }
+
+    @foreach (var kind in new[] { UnlockKind.Recipe, UnlockKind.Cosmetic, UnlockKind.Component, UnlockKind.Enhancement, UnlockKind.Consumable })
+    {
+        var owned = GameContent.Unlocks
+            .Where(unlock => unlock.Kind == kind && owner.Unlocks.CountOf(unlock.Id) > 0)
+            .ToList();
+
+        <h4 class="mt-4">@GameContent.UnlockIcon(kind) @KindHeading(kind)</h4>
+        @if (owned.Count == 0)
+        {
+            <p class="text-muted small">@EmptyText(kind)</p>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var unlock in owned)
+                {
+                    var count = owner.Unlocks.CountOf(unlock.Id);
+                    var track = GameContent.TrackFor(unlock.SkillLine);
+                    <div class="col-sm-6 col-lg-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">@unlock.Name @(count > 1 ? $"×{count}" : "")</h6>
+                                <div class="small text-muted mb-2">@track.Icon @track.TrackName</div>
+                                <p class="small mb-2">@unlock.Description</p>
+                                @if (kind == UnlockKind.Consumable)
+                                {
+                                    <button class="btn btn-primary btn-sm" @onclick="() => Use(unlock.Id)">Use one</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    <h4 class="mt-4">🏆 Trophy Bag</h4>
+    var bag = Party.TrophiesOf(owner.Id);
+    @if (bag.Count == 0)
+    {
+        <p class="text-muted small">Nothing looted yet. Keep a streak going — the chance of a find rises with it.</p>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var stack in bag)
+            {
+                <div class="col-sm-6 col-lg-4 mb-3">
+                    <div class="card h-100 @GameContent.RarityClass(stack.Item.Rarity)-border">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <span class="@GameContent.RarityClass(stack.Item.Rarity)">[@stack.Item.Rarity]</span>
+                                @stack.Item.Name @(stack.Count > 1 ? $"×{stack.Count}" : "")
+                            </h6>
+                            <p class="small fst-italic mb-0">@stack.Item.Flavour</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (Party.ConsumableUses.Count > 0)
+    {
+        <h4 class="mt-4">📖 Spent and honoured</h4>
+        <ul class="list-group" style="max-width: 36rem;">
+            @foreach (var use in Party.ConsumableUses.OrderByDescending(entry => entry.When).Take(10))
+            {
+                <li class="list-group-item small">@use.When.ToString("ddd HH:mm") — @use.CharacterName spent <strong>@use.UnlockName</strong></li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid IdValue { get; set; }
+
+    private Character? character;
+    private string? useMessage;
+
+    protected override void OnParametersSet() =>
+        character = Party.Characters.FirstOrDefault(candidate => candidate.Id.Value == IdValue);
+
+    private void Use(UnlockId unlockId)
+    {
+        if (character is not { } owner)
+        {
+            return;
+        }
+
+        useMessage = Party.UseConsumable(owner.Id, unlockId);
+        character = Party.Characters.First(candidate => candidate.Id.Value == IdValue);
+    }
+
+    private static string KindHeading(UnlockKind kind) => kind switch
+    {
+        UnlockKind.Recipe => "Recipes and Methods",
+        UnlockKind.Cosmetic => "Cosmetics",
+        UnlockKind.Component => "Components",
+        UnlockKind.Enhancement => "Enhancements",
+        UnlockKind.Consumable => "Consumables",
+        _ => kind.ToString()
+    };
+
+    private static string EmptyText(UnlockKind kind) => kind switch
+    {
+        UnlockKind.Recipe => "No recipes learned yet. The marketplace stalls sell them by guild.",
+        UnlockKind.Cosmetic => "Nothing to show off yet. The grandest cosmetics wait at Exalted.",
+        UnlockKind.Component => "No components held. Some recipes ask for them first.",
+        UnlockKind.Enhancement => "No enhancements yet. Small, honest improvements — never a power curve.",
+        UnlockKind.Consumable => "Nothing to spend. Guild banners here start a 24 hour boost.",
+        _ => "Empty."
+    };
+
+    private static string Remaining(DateTime until)
+    {
+        var span = until - DateTime.Now;
+        return span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";
+    }
+}

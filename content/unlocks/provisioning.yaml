@@ -62,3 +62,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: A shown banner on the party page. The household never runs short.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: provisioning-guild-banner
+    name: Marching Horn of the Larder
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Sound it before the big shop. For 24 hours, Larder quests grant one extra Forager's Mark and a quarter more experience.

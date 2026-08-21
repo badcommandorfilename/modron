@@ -130,10 +130,38 @@ that is felt over a season without making any class better.
 | Unlocks | list of OwnedUnlock | Recipes, cosmetics, components and enhancements owned |
 | Consumables | count for each consumable unlock | Bought more than once, spent on real life |
 | Titles | list of text | Earned from achievements |
+| ClassLevels | class level for each class | Starts at 1 in the creation class. See section 3.6 |
 | LinkedAccount | account identifier or empty | Empty until the person has an account |
 
 Experience is never removed. A penalty affects a streak, never a total. This is
 the rule that makes progress feel permanent.
+
+### 3.6 Multiclassing
+
+A character level is never only a number. Each time the character level rises,
+the character earns one class point. A class point buys one level in any class
+from section 3.2, including a class the character has never touched. The class
+chosen at creation starts at class level 1 and stays the identity of the
+character; multiclass levels sit beneath it.
+
+A class level grants a proficiency on quests in the skill lines that the class
+favours. The proficiency formula is the same for every class, so no class is
+stronger than another and balance holds by construction:
+
+1. Each class level adds one percent to the chance of finding loot (section
+   6.8) on quests in the favoured skill lines, to a maximum of ten percent in
+   total.
+2. Every five class levels add one reputation to each quest in the favoured
+   skill lines.
+
+Example: five levels of Sentinel make the character five percent likelier to
+find loot on Housekeeping and Apothecary quests, and grant one extra
+reputation on each of them. The duties spread themselves across the party:
+whoever trains into a class becomes the person the household calls for that
+work, and is paid a little better for it.
+
+Class points are spent on the character sheet, and may be saved. Spending is
+never undone, and no point is ever lost.
 
 ## 4. Skill lines
 
@@ -215,14 +243,15 @@ that has not happened.
 | --- | --- | --- |
 | Name | text | Required. Shown on the board |
 | FirstStep | text | Optional. The named small action that starts the work |
-| AssignedTo | character identifier | Required |
+| AssignedTo | character identifier or empty | Empty makes it a pick-up quest for the whole party. See section 6.9 |
 | SkillLine | skill line identifier | Required. Where the experience goes |
-| Cadence | Daily, Weekly, Monthly or Once | Required |
+| Cadence | Daily, Weekly, Monthly or Once | Required. Once is the default |
 | ActiveDays | set of week days | Used by Daily. Empty means every day |
 | DueDay | week day or day of month | Used by Weekly and Monthly |
 | ExperienceReward | whole number | Required, greater than zero |
 | ReputationReward | whole number | Required, zero or more. Points on the track of the skill line |
 | TokenReward | whole number | Required, zero or more. Usually one or two |
+| BonusUntil | time of day or empty | Optional bonus window. See section 6.6 |
 | CareCreditTo | skill line identifier or empty | Set when work is done for another character |
 | IconKey | text | Used by the child screen |
 | IsRetired | true or false | A retired definition creates no new instance. History is kept |
@@ -238,6 +267,11 @@ instances and keeps the past intact.
 | Weekly | The seven days that contain the due day | At the reset hour on the due day |
 | Monthly | The calendar month | At the reset hour on the due day of the month |
 | Once | No period | Never. Complete once and it retires itself |
+
+Once is the default cadence, because most real work is occasional: the taxes,
+the birthday present, the oven. A retired Once quest is never deleted; any
+member may reactivate it, and it returns to its board as if new. The taxes
+come back every year, and so does their quest.
 
 The reset hour is a party setting. The default is 04:00. A late night belongs to
 the day before, which suits an adult who works after the children sleep.
@@ -291,6 +325,70 @@ arriving, it is being told that the tokens now buy something.
 A quest that is already complete for its period cannot be completed again. The
 attempt fails and reports the reason. It does not silently do nothing.
 
+### 6.6 Bonus windows
+
+A quest may name a time of day, for example "The Daily Draught, before 21:00"
+or "Pack the schoolbag, before 19:30". The time is a bonus window, never a
+deadline: completing the quest while the window is open grants one extra
+token, the Prepared bonus. A quest completed after the window grants the full
+normal reward. Nothing is ever lost, docked or marked late.
+
+This framing is deliberate. The person this application serves does not need
+another source of shame; he needs a reason to do the thing now rather than at
+midnight. The interface shows the window as an opportunity — "bonus expires in
+3h" — on the roster, the board and the reminder panel, and simply stops
+showing it once it has passed. Packing the schoolbag the night before and
+walking out the door on time are exactly the habits these windows exist to
+build.
+
+### 6.7 Guild boosts
+
+Each guild sells a boost consumable at its marketplace stall, in the shape of a
+banner. Using one raises that guild's quests for the next 24 hours:
+
+1. Each quest of that guild grants one extra token.
+2. Each quest of that guild grants 25 percent more experience, rounded up.
+
+The point of a boost is the combo: raise the banner of The Household, then
+blitz every cleaning quest while it flies. Work that clusters is work that
+happens. A boost never affects another guild, and two boosts of the same guild
+do not stack; using the second extends the time.
+
+### 6.8 Quest loot
+
+Every completion rolls once for bonus loot. Loot is a trophy: a named,
+flavoured item with a rarity, held in the inventory. Loot never grants
+experience, reputation or tokens, and never changes a rule. It exists because
+opening a surprise is fun, and because a rising chance is one more reason to
+keep a streak.
+
+The chance to find loot rises with the streak of the completed quest:
+
+$$ \text{chance} = \min(5 + 3 \times \text{streak}, 40)\% $$
+
+When the roll succeeds, a rarity is drawn: Common 60%, Rare 30%, Epic 9%,
+Unique 1%. A unique item is found once per character; a second draw becomes
+epic. Items are drawn from the loot table of the quest's guild, backed by a
+shared table. The table lives in `content/loot.yaml` and follows the humour of
+the game this design borrows from: the reward for cooking every night deserves
+to be Mystery Meat.
+
+### 6.9 Pick-up quests
+
+A quest with no assigned character is a pick-up quest. It sits on a shared
+board that every character sees, and any character who can act may complete
+it. The reward goes to whoever does the work.
+
+Pick-up quests carry the occasional work that belongs to nobody: the taxes,
+the birthday present, the oven. They are usually Once quests with large
+rewards, and reactivating one (section 6.3) puts it back on the shared board
+for the next taker.
+
+Taking one on after finishing your own work is the mark of a true guildmate,
+and pays accordingly: when every quest on the actor's own board for the day is
+already complete, a pick-up quest grants the Above and Beyond bonus — half
+again the experience, rounded up, and one extra token.
+
 ## 7. Achievements
 
 An achievement is a goal that the leader writes at run time. It has a trigger
@@ -306,9 +404,17 @@ that the system evaluates after each completion.
 | StreakReached | quest definition, length | The streak of the quest reaches the length |
 | StandingReached | skill line, standing | The reputation track reaches the standing |
 | UnlocksOwnedCount | skill line, count | That many unlocks are owned on one track |
+| SkillLineStreakReached | skill line, length | Any one quest of the skill line reaches the streak |
+| SkillLineCompletedCount | skill line, count | That many completions in the skill line in total |
 
-These six kinds cover the goals in CUSTOMER.md. A new kind is a new record in
+These eight kinds cover the goals in CUSTOMER.md. A new kind is a new record in
 the domain and one new case in the evaluator. No other layer changes.
+
+Any member may author an achievement, for themselves or for another character.
+The first release also ships `content/achievements.yaml`, a catalogue of more
+than one hundred achievements built around habit formation: show up for three
+days, then a week, then a month; come back after a break; do the avoided thing
+first. The catalogue is seed data like every other content file.
 
 ### 7.2 Rules
 
@@ -347,10 +453,25 @@ needs.
 Reference: the reputation tiers and the Epicurean's Award costs are taken from
 the World of Warcraft wiki pages for Reputation and for Daily cooking quests.
 
-### 8.2 Reputation tracks
+### 8.2 Guilds and reputation
 
-A reputation track belongs to a skill line. Completing a quest in that skill line
-grants reputation on the track. Reputation is never lost.
+Every skill line is represented by a guild. The guild is the face of the
+reputation track: quests of a skill line earn standing with its guild, and the
+guild's stall in the marketplace sells the rewards of that track. Reputation is
+never lost.
+
+| Skill line | Guild |
+| --- | --- |
+| Cooking | The Kitchen |
+| Provisioning | The Larder |
+| Housekeeping | The Household |
+| Scholar | The Study |
+| Ledger | The Counting House |
+| Apothecary | The Infirmary |
+
+The interface states this loop explicitly wherever it appears: a quest names
+its guild, a completion names the standing it moved, and the marketplace names
+the guild whose stall is open.
 
 The tiers use the World of Warcraft names, starting at Neutral. The lower hostile
 tiers are not used, because nothing in a household should begin as hostile.
@@ -502,6 +623,8 @@ content/
     skill-lines.yaml
     classes.yaml
     reputation-tracks.yaml
+    achievements.yaml
+    loot.yaml
     unlocks/
         cooking.yaml
         provisioning.yaml
@@ -526,6 +649,12 @@ Rules for the content files:
    the same records.
 
 ## 9. Screens
+
+The visual language across every screen is the one the source game taught this
+user to read: dark stone panels in gold frames, a serif display face for
+headings, red action buttons, purple experience bars, blue reputation bars and
+the item-quality colours of section 6.8. It is implemented in plain CSS with no
+component framework, so the markup owes nothing to the theme.
 
 ### 9.1 Party roster, the landing screen
 
@@ -552,6 +681,12 @@ The board of the selected character for today. Each row shows the name, the
 first step, the skill line, the reward and the streak. A completed quest stays
 visible and shows as complete, so that the day shows what was done.
 
+Below the character's own quests sit two more sections:
+
+1. The pick-up board (section 6.9), shared by the whole party, with the Above
+   and Beyond bonus called out when the character's own board is clear.
+2. The once-off ledger: retired Once quests, each with a reactivate action.
+
 On completion the screen shows the experience gained, the reputation gained, the
 tokens gained, the skill bar moving, the standing bar moving, and any level or
 standing reached. If the new tokens have made an unlock affordable, the screen
@@ -563,15 +698,28 @@ For the child life stage: no more than three quests at one time, one picture for
 each quest, no more than four words for each name, and a large target to
 complete. This is the rule from CUS-10.
 
+The simple board is the "simple board" display setting on the character sheet
+(section 9.8). It defaults on for the child life stage and may be turned on or
+off for any character.
+
 ### 9.5 Reminder panel
 
 Two lists for the whole party. Due today, and late. Each entry names the
-character it belongs to. This is the rule from CUS-15.
+character it belongs to, and an entry with a deadline (section 6.6) shows its
+countdown. This is the rule from CUS-15.
 
-### 9.6 The quartermaster
+### 9.6 The marketplace
 
-The shop screen, one tab for each skill line. Each tab shows the standing bar of
-that track at the top, then the unlocks of that track in tiers.
+The reward shop. One stall for each guild, shown as one tab for each skill
+line. The screen states the loop in plain sight: work earns guild standing and
+guild tokens, standing opens a stall's tiers, and tokens pay for the goods.
+
+Each stall shows, top to bottom:
+
+1. The guild name, the current standing, and the standing bar with the points
+   still needed for the next standing.
+2. The tokens of that guild that the character holds.
+3. The unlocks of that guild, grouped into standing tiers.
 
 Every unlock shows in one of four states, and none is ever hidden:
 
@@ -585,10 +733,49 @@ of work buys. A hidden reward motivates nobody.
 
 ### 9.7 Author screens
 
-Forms for quest definitions, achievements and unlocks. Reachable by the leader
-only. Every field in the tables above is editable here. This is how the content
-stays out of the code, and how the leader adds a recipe that this household
-actually wants.
+Forms for quest definitions and achievements are open to every member: any
+member may write a quest or an achievement, for themselves or for another
+character. The unlock form is reachable by the leader only. Every field in the
+tables above is editable here. This is how the content
+stays out of the code, and how the household adds a recipe, a chore or a goal
+that it actually wants.
+
+### 9.8 Character sheet
+
+One page for each character. It shows the identity and every earned number in
+one place:
+
+1. Name, class, role and life stage.
+2. Character level, total experience and the bar to the next level.
+3. Class levels, with unspent class points and the training controls of
+   section 3.6.
+4. Every skill line with its level and its bar.
+5. Every guild with its standing and its bar.
+6. Every token balance.
+7. Titles earned from achievements.
+
+Display settings live on this page. A setting changes how the screen looks for
+that character and never changes a reward rule:
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Simple board | on, off | On for the child life stage, off otherwise |
+| Theme | light, dark | Light |
+
+### 9.9 Inventory
+
+One page for each character, showing everything the character owns, grouped by
+kind:
+
+1. Recipes, the things the person has learned to make.
+2. Cosmetics, shown on the character sheet and the party page.
+3. Components, with the higher unlocks they feed named.
+4. Enhancements, with their effect stated.
+5. Consumables, with a count and a Use button. Using one writes a
+   ConsumableUse record so the household can honour it, and a guild banner
+   starts its 24 hour boost (section 6.7) at that moment.
+6. Trophies found as quest loot (section 6.8), with their rarity and flavour
+   text. A trophy does nothing, proudly.
 
 ## 10. Rules that the tests must prove
 
@@ -623,16 +810,45 @@ Each rule below becomes a test in `tests/Modron.Domain.Tests`.
 | GD-25 | A consumable may be bought more than once and held with a count |
 | GD-26 | No unlock grants experience or reputation |
 | GD-27 | A content file with an unknown identifier fails the load and names the file |
+| GD-28 | Loot grants no experience, no reputation and no tokens; it is a trophy only |
+| GD-29 | A guild boost affects only its own guild and expires after 24 hours |
+| GD-30 | A bonus window adds a token inside the window and changes nothing outside it |
+| GD-31 | A display setting never changes a reward rule |
+| GD-32 | A completed Once quest retires, keeps its history, and returns when reactivated |
+| GD-33 | A pick-up quest rewards whoever completes it, with the Above and Beyond bonus only when the actor's own board is clear |
+| GD-34 | Class points equal character level minus total class levels, and spending one is permanent |
+| GD-35 | Class proficiency is the same formula for every class, capped at ten percent loot chance |
 
 ## 11. Not in the first release
 
 1. Quest chains, where one quest opens the next.
-2. Items that change the rules, for example a bonus to experience.
-3. Trading between characters.
-4. Random rewards and loot tables.
-5. Comparison with other households.
-6. Difficulty that adjusts itself.
+2. Trading between characters.
+3. Comparison with other households.
+4. Difficulty that adjusts itself.
+
+Random loot and timed boosts joined the design in sections 6.7 and 6.8 once the
+core loop was proven: loot stays a trophy with no mechanical power, and a boost
+is time-boxed and guild-scoped, so neither can distort the levelling curves.
 
 Each of these is a reasonable later addition. None is needed to prove that the
 loop works, and each one adds a way for the design to go wrong before the loop
 is proven.
+
+## 12. Engagement techniques and their sources
+
+The mechanics in sections 6.6 to 6.8 are borrowed from techniques that games
+and habit applications use deliberately:
+
+| Technique | Used by | Where it lives here |
+| --- | --- | --- |
+| Visible countdown to a bonus | Rested experience timers, daily reset clocks | Section 6.6, bonus windows |
+| Time-boxed bonus windows | Rested experience, weekend events | Sections 6.6 and 6.7, Prepared bonus and guild boosts |
+| Variable ratio rewards | Loot drops, card packs | Section 6.8, quest loot |
+| Streak escalation | Login streaks, habit chains | Sections 6.4 and 6.8, streak bonus and rising loot chance |
+| Loss aversion framed gently | Streak counters that reset | Section 6.4, a miss costs the streak, never the work |
+| Fresh start effect | Season resets | Section 7, achievements that reward returning after a break |
+| Optional heroics | Bonus objectives, world quests | Section 6.9, pick-up quests and Above and Beyond |
+| Build variety | Talent trees, multiclassing | Section 3.6, class points and proficiencies |
+
+The line this design does not cross: no mechanic may punish, hide work, spend
+real money or manufacture anxiety. Every technique above pulls; none pushes.

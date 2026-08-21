@@ -76,3 +76,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: A portrait border. Nobody in this household was left behind.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: apothecary-guild-banner
+    name: Incense of the Infirmary
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Burn it on a care-heavy day. For 24 hours, Infirmary quests grant one extra Healer's Mark and a quarter more experience.

@@ -11,7 +11,7 @@ namespace Modron.Web.Services;
 /// <summary>One quest on the board of a character for today.</summary>
 public sealed record BoardEntry(QuestDefinition Quest, QuestStreak Streak, bool CompletedThisPeriod);
 
-/// <summary>Everything a completion granted, for the reward panel. See GAME_DESIGN.md 6.5.</summary>
+/// <summary>Everything a completion granted, for the reward panel. See GAME_DESIGN.md 6.5-6.9.</summary>
 public sealed record CompletionResult(
     string QuestName,
     string ActorName,
@@ -28,7 +28,29 @@ public sealed record CompletionResult(
     ImmutableArray<int> CharacterLevelsGained,
     ImmutableArray<Standing> StandingsGained,
     ImmutableArray<UnlockDefinition> NewlyAffordable,
-    string? CareCreditSkillName);
+    string? CareCreditSkillName,
+    int BoostExperience,
+    int BoostTokens,
+    LootItem? Loot,
+    ImmutableArray<AchievementDefinition> AchievementsAwarded,
+    int PreparedTokens,
+    int AboveAndBeyondExperience,
+    int AboveAndBeyondTokens,
+    int ProficiencyReputation,
+    int ClassPointsAvailable);
+
+/// <summary>Display settings for one character. Never changes a reward rule. See 9.8.</summary>
+public sealed record CharacterSettings(bool? SimpleBoard, string Theme)
+{
+    public static CharacterSettings Default { get; } = new(null, "light");
+}
+
+/// <summary>Proof that a consumable was spent, for the household to honour.</summary>
+public sealed record ConsumableUseRecord(string CharacterName, string UnlockName, DateTime When);
+
+public sealed record ActiveBoost(SkillLineId Guild, DateTime Until);
+
+public sealed record TrophyStack(LootItem Item, int Count);
 
 public enum UnlockAvailability
 {
@@ -57,9 +79,29 @@ public sealed class PartyState
     private readonly List<Character> characters = [];
     private readonly List<QuestDefinition> quests = [];
     private readonly Dictionary<QuestDefinitionId, QuestStreak> streaks = [];
+    private readonly Dictionary<QuestDefinitionId, string> questKeys = [];
+    private readonly Dictionary<CharacterId, CharacterSettings> characterSettings = [];
+    private readonly Dictionary<SkillLineId, DateTime> boosts = [];
+    private readonly Dictionary<CharacterId, Dictionary<string, int>> trophies = [];
+    private readonly Dictionary<(CharacterId Character, SkillLineId Line), int> completionsBySkill = [];
+    private readonly Dictionary<(CharacterId Character, string Key), int> completionsByQuest = [];
+    private readonly Dictionary<(CharacterId Character, SkillLineId Line), int> bestStreakBySkill = [];
+    private readonly Dictionary<(CharacterId Character, string Key), int> bestStreakByQuest = [];
+    private readonly Dictionary<CharacterId, HashSet<string>> awardedAchievements = [];
+    private readonly List<AchievementDefinition> achievements = [];
+    private readonly List<ConsumableUseRecord> consumableUses = [];
+    private readonly ImmutableArray<LootItem> lootTable;
+    private readonly Random random;
 
-    public PartyState()
+    public PartyState(
+        IEnumerable<AchievementDefinition>? achievementCatalogue = null,
+        IEnumerable<LootItem>? lootCatalogue = null,
+        Random? random = null)
     {
+        achievements.AddRange(achievementCatalogue ?? []);
+        lootTable = [.. lootCatalogue ?? []];
+        this.random = random ?? Random.Shared;
+
         var bren = Character.Create("Bren", CharacterClassCatalogue.Shepherd, LifeStage.Adult, PartyRole.Leader, SkillLineCatalogue.SeedIds);
         var daughter = Character.Create("Wren", CharacterClassCatalogue.Seer, LifeStage.Child, PartyRole.Member, SkillLineCatalogue.SeedIds);
         var son = Character.Create("Tam", CharacterClassCatalogue.Paragon, LifeStage.Infant, PartyRole.Member, SkillLineCatalogue.SeedIds);
@@ -109,31 +151,67 @@ public sealed class PartyState
         return created;
     }
 
-    /// <summary>The board for a day. Observing applies the miss rule; see CUS-08.</summary>
+    /// <summary>The board for a day. Observing applies the miss rule; see CUS-08.
+    /// A completed Once quest has retired and does not appear.</summary>
     public IReadOnlyList<BoardEntry> BoardFor(CharacterId id)
     {
         var day = Today;
 
         return quests
             .Where(quest => quest.AssignedTo == id && quest.Cadence.IsActiveOn(day))
-            .Select(quest =>
-            {
-                var observed = StreakOf(quest.Id).AsObservedOn(quest.Cadence, day);
-                streaks[quest.Id] = observed;
-
-                return new BoardEntry(quest, observed, observed.IsCompletedFor(quest.Cadence.PeriodFor(day)));
-            })
+            .Select(quest => EntryFor(quest, day))
+            .Where(entry => !(entry.Quest.Cadence.Kind == CadenceKind.Once && entry.CompletedThisPeriod))
             .ToList();
+    }
+
+    /// <summary>The shared board of unassigned quests. See GAME_DESIGN.md 6.9.</summary>
+    public IReadOnlyList<BoardEntry> PickupBoard()
+    {
+        var day = Today;
+
+        return quests
+            .Where(quest => quest.IsPickup && quest.Cadence.IsActiveOn(day))
+            .Select(quest => EntryFor(quest, day))
+            .Where(entry => !entry.CompletedThisPeriod)
+            .ToList();
+    }
+
+    /// <summary>Retired Once quests for the character plus the shared board. See 6.3.</summary>
+    public IReadOnlyList<QuestDefinition> RetiredOnceQuests(CharacterId id) =>
+        [.. quests.Where(quest =>
+            quest.Cadence.Kind == CadenceKind.Once
+            && (quest.AssignedTo == id || quest.IsPickup)
+            && StreakOf(quest.Id).IsCompletedFor(quest.Cadence.PeriodFor(Today)))];
+
+    /// <summary>Puts a retired Once quest back on its board. The taxes return every year.</summary>
+    public void Reactivate(QuestDefinitionId questId)
+    {
+        streaks.Remove(questId);
+        Changed?.Invoke();
+    }
+
+    /// <summary>True when every quest on the character's own board is complete today.</summary>
+    public bool OwnBoardClear(CharacterId id) =>
+        BoardFor(id).All(entry => entry.CompletedThisPeriod);
+
+    private BoardEntry EntryFor(QuestDefinition quest, DateOnly day)
+    {
+        var observed = StreakOf(quest.Id).AsObservedOn(quest.Cadence, day);
+        streaks[quest.Id] = observed;
+
+        return new BoardEntry(quest, observed, observed.IsCompletedFor(quest.Cadence.PeriodFor(day)));
     }
 
     public int OpenQuestCount(CharacterId id) =>
         BoardFor(id).Count(entry => !entry.CompletedThisPeriod);
 
-    /// <summary>Completion, per GAME_DESIGN.md 6.5. The actor is the leader when the subject cannot act.</summary>
+    /// <summary>Completion, per GAME_DESIGN.md 6.5-6.9. A pick-up quest rewards whoever takes it.</summary>
     public CompletionResult Complete(QuestDefinitionId questId)
     {
         var quest = quests.First(definition => definition.Id == questId);
-        var subject = CharacterById(quest.AssignedTo);
+        var subject = quest.AssignedTo is { } assigned
+            ? CharacterById(assigned)
+            : Selected is { CanAct: true } taker ? taker : Leader;
         var actor = subject.CanAct ? subject : Leader;
         var day = Today;
         var period = quest.Cadence.PeriodFor(day);
@@ -144,16 +222,29 @@ public sealed class PartyState
             throw new InvalidOperationException($"'{quest.Name}' is already complete for this period.");
         }
 
+        // The Above and Beyond check must run before this completion changes the board.
+        var aboveAndBeyond = quest.IsPickup && OwnBoardClear(subject.Id);
         var affordableBefore = AffordableUnlocks(subject);
 
         var advanced = streak.Advance(quest.Cadence, day);
         streaks[quest.Id] = advanced;
+        RecordCounters(subject.Id, quest, advanced.Length);
 
         var favouredBonus = ClassFavours(subject.Class, quest.SkillLine) ? 1 : 0;
+        var proficiencyReputation = ProficiencyReputation(subject, quest.SkillLine);
+        var boosted = BoostFor(quest.SkillLine) is not null;
+        var boostExperience = boosted ? (int)Math.Ceiling(quest.ExperienceReward * 0.25) : 0;
+        var boostTokens = boosted ? 1 : 0;
+        var preparedTokens = quest.BonusUntil is { } bonusUntil
+            && TimeOnly.FromDateTime(DateTime.Now) <= bonusUntil ? 1 : 0;
+        var aboveAndBeyondExperience = aboveAndBeyond ? (int)Math.Ceiling(quest.ExperienceReward * 0.5) : 0;
+        var aboveAndBeyondTokens = aboveAndBeyond ? 1 : 0;
 
-        var awarded = subject.AwardSkillExperience(quest.SkillLine, quest.ExperienceReward);
-        var reputed = awarded.Character.AwardReputation(quest.SkillLine, quest.ReputationReward + favouredBonus);
-        var tokens = quest.TokenReward + advanced.TokenBonus;
+        var experience = quest.ExperienceReward + boostExperience + aboveAndBeyondExperience;
+        var awarded = subject.AwardSkillExperience(quest.SkillLine, experience);
+        var reputed = awarded.Character.AwardReputation(
+            quest.SkillLine, quest.ReputationReward + favouredBonus + proficiencyReputation);
+        var tokens = quest.TokenReward + advanced.TokenBonus + boostTokens + preparedTokens + aboveAndBeyondTokens;
         var updatedSubject = reputed.Character.GrantTokens(quest.SkillLine, tokens);
         Replace(updatedSubject);
 
@@ -167,6 +258,9 @@ public sealed class PartyState
             Replace(caredActor);
             careCreditSkillName = GameContent.SkillLineName(careLine);
         }
+
+        var loot = RollLoot(subject.Id, quest.SkillLine, advanced.Length, ProficiencyLootBonus(updatedSubject, quest.SkillLine));
+        var achievementsAwarded = EvaluateAchievements(subject.Id);
 
         var affordableAfter = AffordableUnlocks(CharacterById(subject.Id));
         var newlyAffordable = affordableAfter
@@ -191,8 +285,39 @@ public sealed class PartyState
             awarded.CharacterLevelsGained,
             reputed.StandingsGained,
             newlyAffordable,
-            careCreditSkillName);
+            careCreditSkillName,
+            boostExperience,
+            boostTokens,
+            loot,
+            achievementsAwarded,
+            preparedTokens,
+            aboveAndBeyondExperience,
+            aboveAndBeyondTokens,
+            proficiencyReputation,
+            CharacterById(subject.Id).UnspentClassPoints);
     }
+
+    // ------------------------------------------------------------------
+    // Multiclassing. See GAME_DESIGN.md section 3.6.
+    // ------------------------------------------------------------------
+
+    public void SpendClassPoint(CharacterId id, CharacterClassId characterClass)
+    {
+        Replace(CharacterById(id).SpendClassPoint(characterClass));
+        Changed?.Invoke();
+    }
+
+    /// <summary>Extra loot chance from class levels that favour the line. Capped at 10. See GD-35.</summary>
+    public int ProficiencyLootBonus(Character character, SkillLineId line) =>
+        Math.Min(10, CharacterClassCatalogue.Seed
+            .Where(archetype => archetype.FavouredSkillLines.Contains(line))
+            .Sum(archetype => character.ClassLevel(archetype.Id)));
+
+    /// <summary>One extra reputation per five favouring class levels. See 3.6.</summary>
+    public int ProficiencyReputation(Character character, SkillLineId line) =>
+        CharacterClassCatalogue.Seed
+            .Where(archetype => archetype.FavouredSkillLines.Contains(line))
+            .Sum(archetype => character.ClassLevel(archetype.Id)) / 5;
 
     /// <summary>Every unlock of a track in one of four states. See GAME_DESIGN.md 9.6.</summary>
     public IReadOnlyList<UnlockView> QuartermasterTab(CharacterId id, SkillLineId line)
@@ -214,10 +339,267 @@ public sealed class PartyState
         var definition = GameContent.Unlocks.First(unlock => unlock.Id == unlockId);
 
         Replace(character.BuyUnlock(definition));
+        EvaluateAchievements(id);
         Changed?.Invoke();
 
         return definition;
     }
+
+    // ------------------------------------------------------------------
+    // Display settings. A setting never changes a reward rule. See 9.8.
+    // ------------------------------------------------------------------
+
+    public CharacterSettings SettingsFor(CharacterId id) =>
+        characterSettings.GetValueOrDefault(id, CharacterSettings.Default);
+
+    public bool UsesSimpleBoard(Character character) =>
+        SettingsFor(character.Id).SimpleBoard ?? character.UsesSimpleBoard;
+
+    public string ThemeClass =>
+        Selected is { } selected && SettingsFor(selected.Id).Theme == "dark" ? "theme-dark" : "";
+
+    public void SetSimpleBoard(CharacterId id, bool? simpleBoard)
+    {
+        characterSettings[id] = SettingsFor(id) with { SimpleBoard = simpleBoard };
+        Changed?.Invoke();
+    }
+
+    public void SetTheme(CharacterId id, string theme)
+    {
+        characterSettings[id] = SettingsFor(id) with { Theme = theme };
+        Changed?.Invoke();
+    }
+
+    // ------------------------------------------------------------------
+    // Authoring. Any member may write a quest or an achievement. See 9.7.
+    // ------------------------------------------------------------------
+
+    public QuestDefinition CreateQuest(
+        string name,
+        string firstStep,
+        CharacterId? assignedTo,
+        SkillLineId skillLine,
+        QuestCadence cadence,
+        int experience,
+        int reputation,
+        int tokens,
+        SkillLineId? careCreditTo,
+        string? iconKey,
+        TimeOnly? bonusUntil)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        if (experience <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(experience), experience, "A quest must grant experience.");
+        }
+
+        var definition = new QuestDefinition(
+            QuestDefinitionId.New(), name.Trim(), firstStep.Trim(), assignedTo, skillLine,
+            cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
+        quests.Add(definition);
+        Changed?.Invoke();
+
+        return definition;
+    }
+
+    public IReadOnlyList<AchievementDefinition> Achievements => achievements;
+
+    public IReadOnlyList<QuestDefinition> Quests => quests;
+
+    public string? QuestKeyOf(QuestDefinitionId id) => questKeys.GetValueOrDefault(id);
+
+    public AchievementDefinition CreateAchievement(AchievementDefinition definition)
+    {
+        if (achievements.Any(existing => existing.Id == definition.Id))
+        {
+            throw new InvalidOperationException($"An achievement with the id '{definition.Id}' already exists.");
+        }
+
+        achievements.Add(definition);
+        Changed?.Invoke();
+
+        return definition;
+    }
+
+    public bool IsAwarded(CharacterId id, string achievementId) =>
+        awardedAchievements.TryGetValue(id, out var set) && set.Contains(achievementId);
+
+    // ------------------------------------------------------------------
+    // Inventory: consumables, boosts and trophies. See 6.7, 6.8 and 9.9.
+    // ------------------------------------------------------------------
+
+    public IReadOnlyList<ConsumableUseRecord> ConsumableUses => consumableUses;
+
+    public IReadOnlyList<TrophyStack> TrophiesOf(CharacterId id) =>
+        trophies.TryGetValue(id, out var bag)
+            ? [.. bag.Select(pair => new TrophyStack(lootTable.First(item => item.Id == pair.Key), pair.Value))
+                .OrderByDescending(stack => stack.Item.Rarity)]
+            : [];
+
+    public ActiveBoost? BoostFor(SkillLineId guild) =>
+        boosts.TryGetValue(guild, out var until) && until > DateTime.Now
+            ? new ActiveBoost(guild, until)
+            : null;
+
+    public IReadOnlyList<ActiveBoost> ActiveBoosts() =>
+        [.. GameContent.Tracks
+            .Select(track => BoostFor(track.SkillLine))
+            .OfType<ActiveBoost>()];
+
+    /// <summary>Spends one consumable. A guild banner starts its 24 hour boost. See 6.7.</summary>
+    public string UseConsumable(CharacterId id, UnlockId unlockId)
+    {
+        var character = CharacterById(id);
+        var definition = GameContent.Unlocks.First(unlock => unlock.Id == unlockId);
+
+        Replace(character with { Unlocks = character.Unlocks.Consume(unlockId) });
+        consumableUses.Add(new ConsumableUseRecord(character.Name, definition.Name, DateTime.Now));
+
+        string message;
+
+        if (GameContent.BoostGuild(unlockId) is { } guild)
+        {
+            // A second banner extends the flight rather than stacking.
+            var from = BoostFor(guild)?.Until ?? DateTime.Now;
+            boosts[guild] = from.AddHours(24);
+            var track = GameContent.TrackFor(guild);
+            message = $"{definition.Name} flies! For 24 hours, {track.TrackName} quests grant +1 {track.TokenName} and +25% experience.";
+        }
+        else
+        {
+            message = $"{definition.Name} spent. The household honours it.";
+        }
+
+        Changed?.Invoke();
+
+        return message;
+    }
+
+    // ------------------------------------------------------------------
+    // Achievements engine. See GAME_DESIGN.md section 7.
+    // ------------------------------------------------------------------
+
+    private ImmutableArray<AchievementDefinition> EvaluateAchievements(CharacterId id)
+    {
+        var character = CharacterById(id);
+        var set = awardedAchievements.TryGetValue(id, out var existing)
+            ? existing
+            : awardedAchievements[id] = [];
+        var newlyAwarded = ImmutableArray.CreateBuilder<AchievementDefinition>();
+
+        foreach (var achievement in achievements.Where(candidate => !set.Contains(candidate.Id)))
+        {
+            if (!IsTriggerMet(character, achievement))
+            {
+                continue;
+            }
+
+            set.Add(achievement.Id);
+
+            // A goal grants a title and tokens, never experience or reputation.
+            var rewarded = CharacterById(id);
+
+            if (achievement.RewardTokens > 0 && achievement.SkillLine is { } guild)
+            {
+                rewarded = rewarded.GrantTokens(guild, achievement.RewardTokens);
+            }
+
+            if (!string.IsNullOrWhiteSpace(achievement.RewardTitle))
+            {
+                rewarded = rewarded.AwardTitle(achievement.RewardTitle);
+            }
+
+            Replace(rewarded);
+            newlyAwarded.Add(achievement);
+        }
+
+        return newlyAwarded.ToImmutable();
+    }
+
+    private bool IsTriggerMet(Character character, AchievementDefinition achievement) => achievement.Kind switch
+    {
+        AchievementTriggerKind.SkillLevel => achievement.SkillLine is { } line
+            && character.SkillLevel(line) >= achievement.Value,
+        AchievementTriggerKind.CharacterLevel => character.Level >= achievement.Value,
+        AchievementTriggerKind.Standing => achievement.SkillLine is { } line
+            && achievement.RequiredStanding is { } standing
+            && character.StandingOn(line).Rank >= standing.Rank,
+        AchievementTriggerKind.UnlocksOwned => achievement.SkillLine is { } line
+            && GameContent.Unlocks.Count(unlock => unlock.SkillLine == line && character.Owns(unlock.Id)) >= achievement.Value,
+        AchievementTriggerKind.SkillCount => achievement.SkillLine is { } line
+            && completionsBySkill.GetValueOrDefault((character.Id, line)) >= achievement.Value,
+        AchievementTriggerKind.SkillStreak => achievement.SkillLine is { } line
+            && bestStreakBySkill.GetValueOrDefault((character.Id, line)) >= achievement.Value,
+        AchievementTriggerKind.QuestCount => achievement.QuestKey is { } key
+            && completionsByQuest.GetValueOrDefault((character.Id, key)) >= achievement.Value,
+        AchievementTriggerKind.QuestStreak => achievement.QuestKey is { } key
+            && bestStreakByQuest.GetValueOrDefault((character.Id, key)) >= achievement.Value,
+        _ => false
+    };
+
+    private void RecordCounters(CharacterId id, QuestDefinition quest, int streakLength)
+    {
+        var key = questKeys.GetValueOrDefault(quest.Id, quest.Id.ToString());
+
+        completionsBySkill[(id, quest.SkillLine)] = completionsBySkill.GetValueOrDefault((id, quest.SkillLine)) + 1;
+        completionsByQuest[(id, key)] = completionsByQuest.GetValueOrDefault((id, key)) + 1;
+        bestStreakBySkill[(id, quest.SkillLine)] = Math.Max(bestStreakBySkill.GetValueOrDefault((id, quest.SkillLine)), streakLength);
+        bestStreakByQuest[(id, key)] = Math.Max(bestStreakByQuest.GetValueOrDefault((id, key)), streakLength);
+    }
+
+    // ------------------------------------------------------------------
+    // Quest loot. Chance rises with the streak. See 6.8.
+    // ------------------------------------------------------------------
+
+    private LootItem? RollLoot(CharacterId id, SkillLineId guild, int streakLength, int proficiencyBonus)
+    {
+        if (lootTable.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        var chance = Math.Min(5 + 3 * streakLength, 40) + proficiencyBonus;
+
+        if (random.Next(100) >= chance)
+        {
+            return null;
+        }
+
+        var rarity = random.Next(100) switch
+        {
+            < 60 => LootRarity.Common,
+            < 90 => LootRarity.Rare,
+            < 99 => LootRarity.Epic,
+            _ => LootRarity.Unique
+        };
+
+        var bag = trophies.TryGetValue(id, out var existing) ? existing : trophies[id] = [];
+
+        var pool = LootPool(guild, rarity, bag);
+
+        // A unique is found once per character; a second draw becomes epic.
+        if (pool.Count == 0 && rarity == LootRarity.Unique)
+        {
+            pool = LootPool(guild, LootRarity.Epic, bag);
+        }
+
+        if (pool.Count == 0)
+        {
+            return null;
+        }
+
+        var item = pool[random.Next(pool.Count)];
+        bag[item.Id] = bag.GetValueOrDefault(item.Id) + 1;
+
+        return item;
+    }
+
+    private List<LootItem> LootPool(SkillLineId guild, LootRarity rarity, Dictionary<string, int> bag) =>
+        [.. lootTable.Where(item =>
+            item.Rarity == rarity
+            && (item.Guild is null || item.Guild == guild)
+            && (item.Rarity != LootRarity.Unique || !bag.ContainsKey(item.Id)))];
 
     /// <summary>Due and late quests for the whole party. See CUS-15.</summary>
     public IReadOnlyList<ReminderEntry> Reminders()
@@ -227,7 +609,10 @@ public sealed class PartyState
 
         foreach (var quest in quests)
         {
-            if (!quest.Cadence.IsActiveOn(day))
+            // Pick-ups are optional heroics and Once quests have no period; neither is ever "due".
+            if (quest.AssignedTo is not { } owner
+                || quest.Cadence.Kind == CadenceKind.Once
+                || !quest.Cadence.IsActiveOn(day))
             {
                 continue;
             }
@@ -239,7 +624,7 @@ public sealed class PartyState
                 continue;
             }
 
-            var name = CharacterById(quest.AssignedTo).Name;
+            var name = CharacterById(owner).Name;
             entries.Add(new ReminderEntry(quest, name, IsLate(quest.Cadence, day)));
         }
 
@@ -295,6 +680,23 @@ public sealed class PartyState
         _ => false
     };
 
+    /// <summary>Open quests whose bonus window is still open, for the roster. See 6.6.</summary>
+    public IReadOnlyList<(QuestDefinition Quest, string CharacterName, TimeSpan Remaining)> BonusWindowsToday()
+    {
+        var day = Today;
+        var now = DateTime.Now;
+
+        return [.. quests
+            .Where(quest => quest.BonusUntil is not null && quest.AssignedTo is not null && quest.Cadence.IsActiveOn(day))
+            .Where(quest => !StreakOf(quest.Id).IsCompletedFor(quest.Cadence.PeriodFor(day)))
+            .Select(quest => (
+                quest,
+                CharacterById(quest.AssignedTo!.Value).Name,
+                day.ToDateTime(quest.BonusUntil!.Value) - now))
+            .Where(entry => entry.Item3 > TimeSpan.Zero)
+            .OrderBy(entry => entry.Item3)];
+    }
+
     private QuestStreak StreakOf(QuestDefinitionId id) =>
         streaks.TryGetValue(id, out var streak) ? streak : QuestStreak.None;
 
@@ -306,52 +708,74 @@ public sealed class PartyState
 
     private void SeedQuests(CharacterId leader, CharacterId child, CharacterId infant, CharacterId elder)
     {
-        // Mirrored from content/quests/seed-quests.yaml.
-        quests.AddRange(
-        [
-            Quest("Marching Rations", "Open the fridge and put four things on the bench", leader,
-                SkillLineCatalogue.Provisioning, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
-                50, 25, 1, null, "lunchbox"),
-            Quest("Supper for the Company", "Choose the meal and take the meat out", leader,
-                SkillLineCatalogue.Cooking, QuestCadence.EveryDay(), 60, 25, 2, null, "cooking-pot"),
-            Quest("Scouring the Cauldrons", "Fill the sink with hot water", leader,
-                SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "dishes"),
-            Quest("The Daily Draught", "Look at the pill box", leader,
-                SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion"),
-            Quest("The Apprentice's Lesson", "Sit down at the table with her and open the book", leader,
-                SkillLineCatalogue.Scholar, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
-                50, 25, 1, SkillLineCatalogue.Scholar, "book"),
-            Quest("Provisioning the Expedition", "Look at the standing list", leader,
-                SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 120, 90, 3, null, "basket"),
-            Quest("Supplies for the Youngest", "Count what is left", leader,
-                SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 80, 60, 2, null, "bottle"),
-            Quest("The Unopened Correspondence", "Open the inbox and read one message", leader,
-                SkillLineCatalogue.Ledger, QuestCadence.EveryWeek(DayOfWeek.Monday), 100, 90, 3, null, "scroll"),
-            Quest("Settling the Accounts", "Open the folder", leader,
-                SkillLineCatalogue.Ledger, QuestCadence.EveryMonth(1), 200, 180, 5, null, "coins"),
-            Quest("Restocking the Apothecary", "Check how many days remain", leader,
-                SkillLineCatalogue.Apothecary, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"),
-            Quest("Practice the Violin", "Take the violin out of the case", child,
-                SkillLineCatalogue.Scholar, QuestCadence.EveryDay(), 50, 25, 1, null, "violin"),
-            Quest("Tidy Your Room", "Put five things away", child,
-                SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "bedroom"),
-            Quest("Tending the Youngest", "Take him to the changing station", infant,
-                SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Apothecary, "cradle"),
-            Quest("The Evening Draught", "Look at the pill box", elder,
-                SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion")
-        ]);
+        // Mirrored from content/quests/seed-quests.yaml. Keys link seed achievements to quests.
+        void Add(string key, QuestDefinition definition)
+        {
+            quests.Add(definition);
+            questKeys[definition.Id] = key;
+        }
+
+        Add("quest-lunchboxes", Quest("Marching Rations", "Open the fridge and put four things on the bench", leader,
+            SkillLineCatalogue.Provisioning, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
+            50, 25, 1, null, "lunchbox", new TimeOnly(8, 30)));
+        Add("quest-evening-meal", Quest("Supper for the Company", "Choose the meal and prepare the food", leader,
+            SkillLineCatalogue.Cooking, QuestCadence.EveryDay(), 60, 25, 2, null, "cooking-pot", new TimeOnly(19, 30)));
+        Add("quest-dishes", Quest("Scouring the Cauldrons", "Fill the sink with hot water", leader,
+            SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "dishes"));
+        Add("quest-medication-bren", Quest("The Daily Draught", "Look at the pill box", leader,
+            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(21, 0)));
+        Add("quest-homework", Quest("The Apprentice's Lesson", "Sit down at the table with her and open the book", leader,
+            SkillLineCatalogue.Scholar, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
+            50, 25, 1, SkillLineCatalogue.Scholar, "book"));
+        Add("quest-groceries", Quest("Provisioning the Expedition", "Look at the standing list", leader,
+            SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 120, 90, 3, null, "basket"));
+        Add("quest-nappies-formula", Quest("Supplies for the Youngest", "Count what is left", leader,
+            SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 80, 60, 2, null, "bottle"));
+        Add("quest-waiting-email", Quest("The Unopened Correspondence", "Open the inbox and read one message", leader,
+            SkillLineCatalogue.Ledger, QuestCadence.EveryWeek(DayOfWeek.Monday), 100, 90, 3, null, "scroll"));
+        Add("quest-bills", Quest("Settling the Accounts", "Open the folder", leader,
+            SkillLineCatalogue.Ledger, QuestCadence.EveryMonth(1), 200, 180, 5, null, "coins"));
+        Add("quest-prescription", Quest("Restocking the Apothecary", "Check how many days remain", leader,
+            SkillLineCatalogue.Apothecary, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"));
+        Add("quest-violin", Quest("Practice the Violin", "Take the violin out of the case", child,
+            SkillLineCatalogue.Scholar, QuestCadence.EveryDay(), 50, 25, 1, null, "violin"));
+        Add("quest-tidy-room", Quest("Tidy Your Room", "Put five things away", child,
+            SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "bedroom"));
+        Add("quest-pack-schoolbag", Quest("Pack the Schoolbag", "Put the homework folder in first", child,
+            SkillLineCatalogue.Provisioning,
+            QuestCadence.OnDays(DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday),
+            40, 25, 1, null, "backpack", new TimeOnly(19, 30)));
+        Add("quest-ready-for-school", Quest("Ready for School on Time", "Shoes on before the clock says half past", child,
+            SkillLineCatalogue.Scholar,
+            QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
+            40, 25, 1, null, "bell", new TimeOnly(8, 30)));
+        Add("quest-feed-and-change", Quest("Tending the Youngest", "Take him to the changing station", infant,
+            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Apothecary, "cradle"));
+        Add("quest-medication-father", Quest("The Evening Draught", "Look at the pill box", elder,
+            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(20, 0)));
+
+        // Pick-up quests: anyone may take them. See GAME_DESIGN.md 6.9.
+        Add("quest-taxes", Quest("Slay the Tax Dragon", "Open the folder and find last year's return", null,
+            SkillLineCatalogue.Ledger, QuestCadence.Once(), 300, 200, 6, null, "dragon"));
+        Add("quest-birthday-present", Quest("The Birthday Offering", "Write down three ideas", null,
+            SkillLineCatalogue.Provisioning, QuestCadence.Once(), 150, 100, 3, null, "gift"));
+        Add("quest-clean-oven", Quest("Purge the Blackened Depths", "Take everything out of the oven", null,
+            SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 200, 150, 4, null, "flame"));
+        Add("quest-outgrown-clothes", Quest("The Outgrown Hoard", "Empty one drawer onto the bed", null,
+            SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 150, 100, 3, null, "chest"));
     }
 
     private static QuestDefinition Quest(
         string name,
         string firstStep,
-        CharacterId assignedTo,
+        CharacterId? assignedTo,
         SkillLineId skillLine,
         QuestCadence cadence,
         int experience,
         int reputation,
         int tokens,
         SkillLineId? careCreditTo,
-        string iconKey) =>
-        new(QuestDefinitionId.New(), name, firstStep, assignedTo, skillLine, cadence, experience, reputation, tokens, careCreditTo, iconKey);
+        string iconKey,
+        TimeOnly? bonusUntil = null) =>
+        new(QuestDefinitionId.New(), name, firstStep, assignedTo, skillLine, cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
 }

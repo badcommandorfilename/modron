@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
+@implements IDisposable
+@inject PartyState Party
+<div class="page @Party.ThemeClass">
     <div class="sidebar">
         <NavMenu />
     </div>
@@ -10,3 +12,11 @@
         </article>
     </main>
 </div>
+
+@code {
+    protected override void OnInitialized() => Party.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Party.Changed -= OnChanged;
+}

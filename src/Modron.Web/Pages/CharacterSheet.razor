@@ -1,0 +1,183 @@
+@page "/character/{IdValue:guid}"
+@inject PartyState Party
+
+<PageTitle>Modron — Character Sheet</PageTitle>
+
+@if (character is not { } sheet)
+{
+    <h1>Character Sheet</h1>
+    <p>Unknown character. <a href="">Back to the roster.</a></p>
+}
+else
+{
+    var archetype = Party.ArchetypeOf(sheet.Class);
+    var levelFloor = CharacterCurve.TotalExperienceForLevel(sheet.Level);
+    var levelCeiling = CharacterCurve.TotalExperienceForLevel(sheet.Level + 1);
+    var levelPercent = (int)(100.0 * (sheet.Experience - levelFloor) / (levelCeiling - levelFloor));
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap">
+        <h1>@sheet.Name</h1>
+        <a class="btn btn-outline-primary" href="inventory/@sheet.Id.Value">🎒 Inventory</a>
+    </div>
+
+    <p class="mb-1">
+        <strong>@archetype.Name</strong> — @archetype.Role · @sheet.LifeStage · @sheet.Role
+    </p>
+    <p class="text-muted small">@archetype.Duties</p>
+
+    @foreach (var title in sheet.Titles)
+    {
+        <span class="badge bg-info text-dark me-1">🏅 @title</span>
+    }
+
+    <div class="card my-3">
+        <div class="card-body">
+            <strong>Level @sheet.Level</strong> <span class="text-muted">— @sheet.Experience experience, @(levelCeiling - sheet.Experience) to level @(sheet.Level + 1)</span>
+            <div class="progress mt-2" style="height: 10px;">
+                <div class="progress-bar bg-success" style="width: @(levelPercent)%"></div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Classes</h4>
+    <p class="text-muted small">
+        Every character level earns a class point, spent here on any class. A class level adds
+        +1% loot-find chance on its favoured guilds (up to +10%), and every five levels add +1 reputation there.
+    </p>
+    @if (sheet.UnspentClassPoints > 0)
+    {
+        <div class="alert alert-warning py-2">
+            ⚔️ <strong>@sheet.UnspentClassPoints class point@(sheet.UnspentClassPoints == 1 ? "" : "s") to spend.</strong> Choose a path below.
+        </div>
+    }
+    <div class="row mb-2">
+        @foreach (var option in CharacterClassCatalogue.Seed.OrderByDescending(a => sheet.ClassLevel(a.Id)))
+        {
+            var classLevel = sheet.ClassLevel(option.Id);
+            <div class="col-sm-6 col-lg-4 mb-3">
+                <div class="card h-100 @(classLevel > 0 ? "border-primary" : "")">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">@option.Name</h6>
+                            @if (classLevel > 0)
+                            {
+                                <span class="badge bg-primary">Level @classLevel</span>
+                            }
+                        </div>
+                        <div class="small text-muted mb-1">@option.Role</div>
+                        <div class="small mb-2">
+                            @foreach (var line in option.FavouredSkillLines)
+                            {
+                                <span class="badge bg-secondary me-1">@GameContent.TrackFor(line).Icon @GameContent.TrackFor(line).TrackName</span>
+                            }
+                            @if (classLevel > 0)
+                            {
+                                <div class="mt-1">+@Math.Min(classLevel, 10)% loot chance@(classLevel >= 5 ? $", +{classLevel / 5} reputation" : "") on these guilds</div>
+                            }
+                        </div>
+                        @if (sheet.UnspentClassPoints > 0)
+                        {
+                            <button class="btn btn-primary btn-sm" @onclick="() => Train(option.Id)">Train</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h4>Guilds</h4>
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Guild</th><th>Skill</th><th>Skill level</th><th>Standing</th><th>Reputation</th><th>Tokens</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var track in GameContent.Tracks)
+            {
+                var line = track.SkillLine;
+                var skillFloor = SkillCurve.TotalExperienceForLevel(sheet.SkillLevel(line));
+                var skillCeiling = SkillCurve.TotalExperienceForLevel(sheet.SkillLevel(line) + 1);
+                var skillPercent = (int)(100.0 * (sheet.SkillExperience(line) - skillFloor) / (skillCeiling - skillFloor));
+                var standing = sheet.StandingOn(line);
+                var next = ReputationLadder.Default.Standings.FirstOrDefault(s => s.Rank == standing.Rank + 1);
+                var points = sheet.ReputationPoints(line);
+                var tokens = sheet.TokenBalance(line);
+
+                <tr>
+                    <td>@track.Icon <strong>@track.TrackName</strong></td>
+                    <td>@GameContent.SkillLineName(line)</td>
+                    <td style="min-width: 8rem;">
+                        Level @sheet.SkillLevel(line)
+                        <div class="progress mt-1" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: @(skillPercent)%"></div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-primary">@standing.Name</span></td>
+                    <td style="min-width: 8rem;">
+                        @if (next is not null)
+                        {
+                            var floor = standing.PointsToEnter;
+                            var percent = (int)(100.0 * (points - floor) / (next.PointsToEnter - floor));
+                            <span class="small">@points / @next.PointsToEnter</span>
+                            <div class="progress mt-1" style="height: 6px;">
+                                <div class="progress-bar bg-primary" style="width: @(percent)%"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="small">@points — mastered</span>
+                        }
+                    </td>
+                    <td>@tokens @(tokens == 1 ? track.TokenName : track.TokenPlural)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>Display settings</h4>
+    <p class="text-muted small">A setting changes how the screen looks for @sheet.Name. It never changes a reward rule.</p>
+
+    <div class="card" style="max-width: 30rem;">
+        <div class="card-body">
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="simpleBoard"
+                       checked="@Party.UsesSimpleBoard(sheet)"
+                       @onchange="e => Party.SetSimpleBoard(sheet.Id, (bool)e.Value!)" />
+                <label class="form-check-label" for="simpleBoard">
+                    Simple board — big pictures, few words, large targets
+                    @if (sheet.LifeStage == LifeStage.Child)
+                    {
+                        <span class="text-muted">(default for the child life stage)</span>
+                    }
+                </label>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="darkMode"
+                       checked="@(Party.SettingsFor(sheet.Id).Theme == "dark")"
+                       @onchange='e => Party.SetTheme(sheet.Id, (bool)e.Value! ? "dark" : "light")' />
+                <label class="form-check-label" for="darkMode">Dark mode</label>
+            </div>
+            <div class="small text-muted mt-2">The theme applies while @sheet.Name's board is active.</div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Guid IdValue { get; set; }
+
+    private Character? character;
+
+    protected override void OnParametersSet() =>
+        character = Party.Characters.FirstOrDefault(candidate => candidate.Id.Value == IdValue);
+
+    private void Train(CharacterClassId classId)
+    {
+        if (character is not { } sheet)
+        {
+            return;
+        }
+
+        Party.SpendClassPoint(sheet.Id, classId);
+        character = Party.Characters.First(candidate => candidate.Id.Value == IdValue);
+    }
+}

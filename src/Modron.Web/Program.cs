@@ -8,6 +8,19 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
-builder.Services.AddSingleton<PartyState>();
+
+// Content is data. Achievements and loot come from the canonical YAML files, embedded at build.
+builder.Services.AddSingleton(new PartyState(
+    ContentYaml.ParseAchievements(ReadEmbedded("content.achievements.yaml")),
+    ContentYaml.ParseLoot(ReadEmbedded("content.loot.yaml"))));
 
 await builder.Build().RunAsync();
+
+static string ReadEmbedded(string name)
+{
+    using var stream = typeof(App).Assembly.GetManifestResourceStream(name)
+        ?? throw new InvalidOperationException($"Embedded content '{name}' is missing.");
+    using var reader = new StreamReader(stream);
+
+    return reader.ReadToEnd();
+}

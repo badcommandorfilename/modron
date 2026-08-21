@@ -4,16 +4,21 @@ using Modron.Domain.Skills;
 
 namespace Modron.Domain.Quests;
 
-/// <summary>A template of work written by the leader. See docs/GAME_DESIGN.md section 6.2.</summary>
+/// <summary>A template of work written by any member. See docs/GAME_DESIGN.md section 6.2.
+/// An empty AssignedTo makes it a pick-up quest for the whole party.</summary>
 public record QuestDefinition(
     QuestDefinitionId Id,
     string Name,
     string FirstStep,
-    CharacterId AssignedTo,
+    CharacterId? AssignedTo,
     SkillLineId SkillLine,
     QuestCadence Cadence,
     int ExperienceReward,
     int ReputationReward,
     int TokenReward,
     SkillLineId? CareCreditTo,
-    string? IconKey);
+    string? IconKey,
+    TimeOnly? BonusUntil = null)
+{
+    public bool IsPickup => AssignedTo is null;
+}

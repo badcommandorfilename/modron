@@ -61,3 +61,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: A shown banner on the party page. This house is a place to rest.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: housekeeping-guild-banner
+    name: War Drum of the Household
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Beat it and blitz the whole house. For 24 hours, Household quests grant one extra Warden's Mark and a quarter more experience.

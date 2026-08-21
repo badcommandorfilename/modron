@@ -1,19 +1,423 @@
+/* ====================================================================
+   Modron — Warcraft-inspired theme. Pure CSS over the existing markup.
+   Palette and feel borrowed from warcraftcn/ui (MIT), rebuilt without
+   image assets: dark stone panels, gold frames, gem highlights.
+   ==================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap");
+
+:root {
+    /* Stone */
+    --stone-950: hsl(35 15% 4%);
+    --stone-900: hsl(35 15% 7%);
+    --stone-850: hsl(35 12% 10%);
+    --stone-800: hsl(35 12% 13%);
+    --stone-700: hsl(35 10% 17%);
+    --stone-600: hsl(35 8% 24%);
+    /* Gold */
+    --gold-800: hsl(45 55% 28%);
+    --gold-700: hsl(45 60% 35%);
+    --gold-500: hsl(43 85% 52%);
+    --gold-300: hsl(46 100% 68%);
+    /* Text */
+    --parchment: hsl(42 35% 86%);
+    --parchment-dim: hsl(40 18% 68%);
+    --ink-muted: hsl(38 12% 55%);
+    /* Accents */
+    --wc-red-hi: hsl(0 55% 42%);
+    --wc-red-lo: hsl(0 62% 24%);
+    --wc-green-hi: hsl(120 40% 34%);
+    --wc-green-lo: hsl(120 45% 18%);
+    --xp-purple-hi: hsl(271 76% 58%);
+    --xp-purple-lo: hsl(271 70% 38%);
+    --rep-blue-hi: hsl(212 80% 52%);
+    --rep-blue-lo: hsl(215 75% 32%);
+    /* Item quality (WoW) */
+    --q-common: #9d9d9d;
+    --q-uncommon: #1eff00;
+    --q-rare: #0070dd;
+    --q-epic: #a335ee;
+    --q-unique: #ff8000;
+    --frame-shadow:
+        inset 0 1px 0 hsl(45 40% 40% / 0.25),
+        inset 0 -1px 0 hsl(0 0% 0% / 0.55),
+        0 0 0 1px var(--stone-950),
+        0 4px 14px hsl(0 0% 0% / 0.55);
+}
+
+/* Midnight variant: the per-character dark-mode setting. Cooler, deeper. */
+.theme-dark {
+    --stone-950: hsl(264 22% 3%);
+    --stone-900: hsl(264 20% 5%);
+    --stone-850: hsl(264 18% 8%);
+    --stone-800: hsl(264 16% 10%);
+    --stone-700: hsl(264 14% 14%);
+    --stone-600: hsl(264 12% 20%);
+    --parchment: hsl(260 25% 88%);
+    --parchment-dim: hsl(260 14% 70%);
+    --ink-muted: hsl(260 10% 56%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                 */
+/* ------------------------------------------------------------------ */
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--parchment);
+    background-color: var(--stone-900);
+}
+
+.page {
+    color: var(--parchment);
+    background:
+        radial-gradient(1100px 600px at 15% -10%, hsl(43 40% 30% / 0.10), transparent 60%),
+        radial-gradient(900px 700px at 110% 110%, hsl(43 30% 25% / 0.07), transparent 55%),
+        var(--stone-900);
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, .card-title, .navbar-brand, .fantasy {
+    font-family: "Cinzel", Georgia, serif;
+    letter-spacing: 0.03em;
+    color: var(--gold-500);
+    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.8);
+}
+
+h1 {
+    border-bottom: 1px solid var(--gold-800);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.75rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a, .btn-link {
+    color: var(--gold-300);
+}
+
+a:hover {
+    color: var(--gold-500);
+}
+
+.text-muted {
+    color: var(--ink-muted) !important;
+}
+
+.content {
+    padding-top: 1.4rem;
+    padding-bottom: 3rem;
+}
+
+code {
+    color: var(--gold-300);
+}
+
+/* Gold-thumbed scrollbars */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--stone-950);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold-800), var(--gold-700));
+    border-radius: 5px;
+    border: 2px solid var(--stone-950);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards: stone panels in a gold frame                                  */
+/* ------------------------------------------------------------------ */
+.card {
+    background: linear-gradient(160deg, var(--stone-800) 0%, var(--stone-850) 55%, var(--stone-800) 100%);
+    color: var(--parchment);
+    border: 1px solid var(--gold-800);
+    border-radius: 4px;
+    box-shadow: var(--frame-shadow);
+}
+
+.card .card-title {
+    color: var(--gold-500);
+}
+
+.card.border-success {
+    border-color: var(--q-uncommon);
+    box-shadow: inset 0 0 14px hsl(120 60% 40% / 0.10), var(--frame-shadow);
+}
+
+.card.border-primary {
+    border-color: var(--gold-500);
+    box-shadow: inset 0 0 14px hsl(45 80% 50% / 0.12), var(--frame-shadow);
+}
+
+.card.border-warning {
+    border-color: hsl(36 80% 45%);
 }
 
 .roster-card, .class-card {
     cursor: pointer;
-    transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+    transition: transform 0.12s ease-in-out, box-shadow 0.12s ease-in-out, border-color 0.12s ease-in-out;
 }
 
-    .roster-card:hover, .class-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
-    }
+.roster-card:hover, .class-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold-500);
+    box-shadow:
+        0 0 12px hsl(45 90% 55% / 0.25),
+        var(--frame-shadow);
+}
 
+.class-card.border-primary {
+    border-width: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons: the classic red button in a gold frame                      */
+/* ------------------------------------------------------------------ */
+.btn {
+    font-family: "Cinzel", Georgia, serif;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.7);
+}
+
+.btn-primary {
+    color: var(--parchment);
+    background: linear-gradient(180deg, var(--wc-red-hi) 0%, var(--wc-red-lo) 100%);
+    border: 1px solid var(--gold-700);
+    box-shadow:
+        inset 0 1px 0 hsl(0 60% 55% / 0.5),
+        inset 0 -2px 3px hsl(0 0% 0% / 0.4),
+        0 0 0 1px var(--stone-950);
+}
+
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    color: hsl(46 100% 90%);
+    background: linear-gradient(180deg, hsl(0 58% 48%) 0%, hsl(0 62% 28%) 100%);
+    border-color: var(--gold-500);
+    box-shadow:
+        inset 0 1px 0 hsl(0 60% 60% / 0.5),
+        0 0 10px hsl(45 90% 55% / 0.35);
+}
+
+.btn-primary:disabled {
+    background: linear-gradient(180deg, var(--stone-600), var(--stone-700));
+    border-color: var(--stone-600);
+    color: var(--ink-muted);
+}
+
+.btn-success {
+    color: var(--parchment);
+    background: linear-gradient(180deg, var(--wc-green-hi) 0%, var(--wc-green-lo) 100%);
+    border: 1px solid var(--gold-700);
+    box-shadow:
+        inset 0 1px 0 hsl(120 40% 45% / 0.5),
+        inset 0 -2px 3px hsl(0 0% 0% / 0.4),
+        0 0 0 1px var(--stone-950);
+}
+
+.btn-success:hover, .btn-success:focus, .btn-success:active {
+    background: linear-gradient(180deg, hsl(120 42% 40%) 0%, hsl(120 48% 22%) 100%);
+    border-color: var(--gold-500);
+    box-shadow: 0 0 10px hsl(45 90% 55% / 0.35);
+}
+
+.btn-outline-primary, .btn-outline-secondary, .btn-outline-success {
+    color: var(--gold-300);
+    background: linear-gradient(180deg, var(--stone-700), var(--stone-800));
+    border: 1px solid var(--gold-800);
+    box-shadow: inset 0 1px 0 hsl(45 30% 35% / 0.25);
+}
+
+.btn-outline-primary:hover, .btn-outline-secondary:hover, .btn-outline-success:hover {
+    color: var(--stone-950);
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+    border-color: var(--gold-500);
+    text-shadow: none;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.15rem hsl(45 90% 55% / 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/* Progress: dark sockets, XP in purple, reputation in blue             */
+/* ------------------------------------------------------------------ */
+.progress {
+    background: var(--stone-950);
+    border: 1px solid var(--stone-600);
+    border-radius: 3px;
+    box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.7);
+    overflow: hidden;
+}
+
+.progress-bar {
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.25);
+}
+
+/* Experience fills purple, as the source game taught us. */
+.progress-bar.bg-success {
+    background: linear-gradient(180deg, var(--xp-purple-hi), var(--xp-purple-lo)) !important;
+}
+
+/* Reputation fills blue. */
+.progress-bar.bg-primary {
+    background: linear-gradient(180deg, var(--rep-blue-hi), var(--rep-blue-lo)) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables: the quest log                                                */
+/* ------------------------------------------------------------------ */
+.table {
+    color: var(--parchment);
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--parchment);
+    border-color: var(--stone-600);
+}
+
+.table thead th {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold-700);
+    border-bottom: 2px solid var(--gold-800);
+}
+
+.table td, .table th {
+    border-color: var(--stone-700);
+}
+
+.table > tbody > tr:hover > * {
+    background: hsl(43 40% 30% / 0.06);
+    color: var(--parchment);
+}
+
+/* A completed quest row glows faint gold-green. */
+.table > tbody > tr.table-success > * {
+    background: hsl(120 45% 25% / 0.14) !important;
+    color: var(--parchment-dim) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabs: the marketplace stalls                                         */
+/* ------------------------------------------------------------------ */
+.nav-tabs {
+    border-bottom: 2px solid var(--gold-800);
+}
+
+.nav-tabs .nav-link {
+    font-family: "Cinzel", Georgia, serif;
+    color: var(--parchment-dim);
+    background: linear-gradient(180deg, var(--stone-700), var(--stone-850));
+    border: 1px solid var(--stone-600);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    margin-right: 3px;
+    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.7);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--gold-300);
+    border-color: var(--gold-800);
+    filter: brightness(1.15);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--gold-300);
+    background: linear-gradient(180deg, hsl(43 45% 22%), var(--stone-800));
+    border-color: var(--gold-700) var(--gold-700) transparent;
+    box-shadow: inset 0 2px 6px hsl(45 80% 50% / 0.15);
+}
+
+/* ------------------------------------------------------------------ */
+/* Badges                                                               */
+/* ------------------------------------------------------------------ */
+.badge {
+    font-family: Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid hsl(0 0% 0% / 0.5);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.15);
+}
+
+.badge.bg-success {
+    background: linear-gradient(180deg, var(--wc-green-hi), var(--wc-green-lo)) !important;
+}
+
+.badge.bg-primary {
+    background: linear-gradient(180deg, var(--rep-blue-hi), var(--rep-blue-lo)) !important;
+}
+
+.badge.bg-danger {
+    background: linear-gradient(180deg, hsl(0 60% 45%), hsl(0 65% 28%)) !important;
+}
+
+.badge.bg-warning {
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500)) !important;
+    color: var(--stone-950) !important;
+    text-shadow: none;
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(180deg, var(--stone-600), var(--stone-700)) !important;
+    color: var(--parchment-dim) !important;
+}
+
+.badge.bg-info {
+    background: linear-gradient(180deg, hsl(190 55% 35%), hsl(195 60% 22%)) !important;
+    color: var(--parchment) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Alerts: dark item-tooltip styling                                    */
+/* ------------------------------------------------------------------ */
+.alert {
+    background: linear-gradient(180deg, hsl(35 15% 8%) 0%, hsl(35 10% 5%) 100%);
+    color: var(--parchment);
+    border-radius: 4px;
+    box-shadow: 0 4px 20px hsl(0 0% 0% / 0.7);
+}
+
+.alert-success {
+    border: 1px solid hsl(120 35% 32%);
+    box-shadow: inset 0 0 8px hsl(120 30% 28% / 0.12), 0 4px 20px hsl(0 0% 0% / 0.7);
+}
+
+.alert-info {
+    border: 1px solid hsl(220 50% 42%);
+    box-shadow: inset 0 0 8px hsl(220 45% 38% / 0.12), 0 4px 20px hsl(0 0% 0% / 0.7);
+}
+
+.alert-warning {
+    border: 1px solid var(--gold-700);
+    box-shadow: inset 0 0 8px hsl(45 50% 25% / 0.12), 0 4px 20px hsl(0 0% 0% / 0.7);
+}
+
+.alert-danger {
+    border: 1px solid hsl(0 55% 40%);
+    box-shadow: inset 0 0 8px hsl(0 50% 30% / 0.15), 0 4px 20px hsl(0 0% 0% / 0.7);
+}
+
+/* The reward panel is the quest-complete moment: give it the gold. */
 .reward-panel {
     animation: reward-pop 0.25s ease-out;
+    border: 1px solid var(--gold-500) !important;
+    background:
+        radial-gradient(500px 120px at 50% 0%, hsl(45 80% 50% / 0.12), transparent),
+        linear-gradient(180deg, hsl(35 15% 9%), hsl(35 10% 5%)) !important;
+    box-shadow:
+        inset 0 0 20px hsl(45 70% 40% / 0.12),
+        0 0 18px hsl(45 90% 50% / 0.2),
+        0 4px 20px hsl(0 0% 0% / 0.7) !important;
+}
+
+.reward-panel h5 {
+    color: var(--gold-300);
 }
 
 @keyframes reward-pop {
@@ -28,46 +432,150 @@ html, body {
     }
 }
 
-
-h1:focus {
-    outline: none;
+/* ------------------------------------------------------------------ */
+/* Lists                                                                */
+/* ------------------------------------------------------------------ */
+.list-group-item {
+    background: linear-gradient(160deg, var(--stone-800), var(--stone-850));
+    color: var(--parchment);
+    border-color: var(--stone-600);
 }
 
-a, .btn-link {
-    color: #0071c1;
+/* ------------------------------------------------------------------ */
+/* Forms                                                                */
+/* ------------------------------------------------------------------ */
+.form-control, .form-select {
+    background-color: var(--stone-950);
+    color: var(--parchment);
+    border: 1px solid var(--gold-800);
+    border-radius: 3px;
+    box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.5);
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+.form-control:focus, .form-select:focus {
+    background-color: var(--stone-950);
+    color: var(--parchment);
+    border-color: var(--gold-500);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.form-control::placeholder {
+    color: var(--ink-muted);
 }
 
-.content {
-    padding-top: 1.1rem;
+.form-label, .form-check-label {
+    color: var(--parchment-dim);
+}
+
+.form-check-input {
+    background-color: var(--stone-950);
+    border: 1px solid var(--gold-800);
+}
+
+.form-check-input:checked {
+    background-color: var(--gold-500);
+    border-color: var(--gold-300);
+}
+
+.form-switch .form-check-input:checked {
+    box-shadow: 0 0 8px hsl(45 90% 55% / 0.5);
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid var(--q-uncommon);
 }
 
 .invalid {
-    outline: 1px solid red;
+    outline: 1px solid hsl(0 60% 50%);
 }
 
 .validation-message {
-    color: red;
+    color: hsl(0 70% 60%);
 }
 
+/* ------------------------------------------------------------------ */
+/* Child board: big, bright, friendly                                   */
+/* ------------------------------------------------------------------ */
+.child-quest {
+    border-width: 3px;
+    border-radius: 10px;
+}
+
+.child-quest .btn {
+    border-radius: 8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loot rarity, in the colours the source game taught us to read        */
+/* ------------------------------------------------------------------ */
+.rarity-common {
+    color: var(--q-common);
+    font-weight: 600;
+}
+
+.rarity-rare {
+    color: var(--q-rare);
+    font-weight: 600;
+}
+
+.rarity-epic {
+    color: var(--q-epic);
+    font-weight: 600;
+}
+
+.rarity-unique {
+    color: var(--q-unique);
+    font-weight: 600;
+}
+
+.rarity-common-border {
+    border-color: var(--q-common) !important;
+}
+
+.rarity-rare-border {
+    border-color: var(--q-rare) !important;
+    box-shadow: inset 0 0 10px hsl(213 100% 43% / 0.12), var(--frame-shadow) !important;
+}
+
+.rarity-epic-border {
+    border-color: var(--q-epic) !important;
+    box-shadow: inset 0 0 10px hsl(276 82% 57% / 0.15), var(--frame-shadow) !important;
+}
+
+.rarity-unique-border {
+    border-color: var(--q-unique) !important;
+    box-shadow: inset 0 0 12px hsl(30 100% 50% / 0.18), var(--frame-shadow) !important;
+}
+
+.loot-drop {
+    background: radial-gradient(300px 60px at 50% 0%, hsl(45 90% 50% / 0.15), transparent), hsl(35 12% 7%);
+    border: 1px solid;
+    animation: reward-pop 0.35s ease-out;
+}
+
+.achievement-toast {
+    background:
+        radial-gradient(300px 60px at 50% 0%, hsl(45 90% 55% / 0.2), transparent),
+        hsl(35 12% 7%);
+    border: 1px solid var(--gold-500);
+    box-shadow: 0 0 14px hsl(45 90% 50% / 0.25);
+    animation: reward-pop 0.35s ease-out;
+    color: var(--gold-300);
+}
+
+.achievement-toast .small {
+    color: var(--parchment-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/* Blazor infrastructure, recoloured                                    */
+/* ------------------------------------------------------------------ */
 #blazor-error-ui {
-    color-scheme: light only;
-    background: lightyellow;
+    color-scheme: dark only;
+    background: var(--stone-950);
+    color: var(--parchment);
+    border-top: 1px solid hsl(0 55% 40%);
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.6);
     box-sizing: border-box;
     display: none;
     left: 0;
@@ -77,22 +585,23 @@ a, .btn-link {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-    }
-
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
-    }
+.blazor-error-boundary {
+    background: hsl(0 55% 25%);
+    padding: 1rem;
+    color: var(--parchment);
+    border: 1px solid hsl(0 55% 40%);
+}
+
+.blazor-error-boundary::after {
+    content: "An error has occurred.";
+}
 
 .loading-progress {
     position: absolute;
@@ -103,37 +612,35 @@ a, .btn-link {
     margin: 0 auto 0 auto;
 }
 
-    .loading-progress circle {
-        fill: none;
-        stroke: #e0e0e0;
-        stroke-width: 0.6rem;
-        transform-origin: 50% 50%;
-        transform: rotate(-90deg);
-    }
+.loading-progress circle {
+    fill: none;
+    stroke: var(--stone-700);
+    stroke-width: 0.6rem;
+    transform-origin: 50% 50%;
+    transform: rotate(-90deg);
+}
 
-        .loading-progress circle:last-child {
-            stroke: #1b6ec2;
-            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
-            transition: stroke-dasharray 0.05s ease-in-out;
-        }
+.loading-progress circle:last-child {
+    stroke: var(--gold-500);
+    stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+    transition: stroke-dasharray 0.05s ease-in-out;
+}
 
 .loading-progress-text {
     position: absolute;
     text-align: center;
+    font-family: "Cinzel", Georgia, serif;
     font-weight: bold;
+    color: var(--gold-500);
     inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
 }
 
-    .loading-progress-text:after {
-        content: var(--blazor-load-percentage-text, "Loading");
-    }
-
-code {
-    color: #c02d76;
+.loading-progress-text:after {
+    content: var(--blazor-load-percentage-text, "Summoning");
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
+    color: var(--ink-muted);
     text-align: end;
 }
 

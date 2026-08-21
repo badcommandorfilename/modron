@@ -1,4 +1,5 @@
 @page "/"
+@implements IDisposable
 @inject PartyState Party
 @inject NavigationManager Navigation
 
@@ -6,6 +7,29 @@
 
 <h1>The Party</h1>
 <p class="text-muted">Pick a character to see their quest board. Nothing else happens until you do.</p>
+
+@{
+    var bonusWindows = Party.BonusWindowsToday();
+}
+@if (bonusWindows.Count > 0)
+{
+    <div class="card mb-4 border-warning">
+        <div class="card-body py-2">
+            <strong>⭐ Bonus windows open now</strong>
+            <div class="small text-muted">Done early is a token richer. Better now than later!</div>
+            <ul class="list-unstyled mb-0 mt-1">
+                @foreach (var (quest, characterName, remaining) in bonusWindows)
+                {
+                    <li class="small">
+                        @GameContent.QuestIcon(quest.IconKey) <strong>@quest.Name</strong> — @characterName ·
+                        <span class="@(remaining < TimeSpan.FromHours(2) ? "rarity-unique" : "")">bonus expires in @Format(remaining)</span>
+                        <span class="text-muted">(until @quest.BonusUntil!.Value.ToString("HH:mm"))</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
 
 <div class="row">
     @foreach (var character in Party.Characters)
@@ -41,6 +65,10 @@
                     {
                         <span class="badge bg-info text-dark mt-2 me-1">@title</span>
                     }
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-secondary me-1" href="character/@character.Id.Value" @onclick:stopPropagation>📜 Sheet</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="inventory/@character.Id.Value" @onclick:stopPropagation>🎒 Inventory</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -48,9 +76,21 @@
 </div>
 
 @code {
+    private System.Threading.Timer? refresh;
+
+    protected override void OnInitialized() =>
+        // Keep the countdowns honest without user interaction.
+        refresh = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null,
+            TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+
     private void Select(CharacterId id)
     {
         Party.SelectCharacter(id);
         Navigation.NavigateTo("board");
     }
+
+    private static string Format(TimeSpan span) =>
+        span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";
+
+    public void Dispose() => refresh?.Dispose();
 }

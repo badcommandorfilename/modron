@@ -69,3 +69,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: A title and a portrait border. Knowledge, earned slowly.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: scholar-guild-banner
+    name: Candle of Furious Study
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Light it for a study blitz. For 24 hours, Study quests grant one extra Scholar's Mark and a quarter more experience.

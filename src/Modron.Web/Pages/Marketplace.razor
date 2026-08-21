@@ -1,17 +1,22 @@
+@page "/marketplace"
 @page "/quartermaster"
 @inject PartyState Party
 
-<PageTitle>Modron — Quartermaster</PageTitle>
+<PageTitle>Modron — Marketplace</PageTitle>
 
 @if (Party.Selected is not { } character)
 {
-    <h1>The Quartermaster</h1>
-    <p>No character is selected. <a href="">Choose one from the roster</a> to browse their rewards.</p>
+    <h1>The Marketplace</h1>
+    <p>No character is selected. <a href="">Choose one from the roster</a> to browse the stalls.</p>
 }
 else
 {
-    <h1>The Quartermaster — @character.Name</h1>
-    <p class="text-muted">Every reward is shown, locked or not. The next week of work should always have a visible prize.</p>
+    <h1>The Marketplace — @character.Name</h1>
+    <p class="text-muted">
+        One stall for each guild. Quests earn guild standing and guild tokens;
+        standing opens a stall's tiers; tokens pay for the goods. Every reward is
+        shown, locked or not — the next week of work should always have a visible prize.
+    </p>
 
     <ul class="nav nav-tabs mb-3">
         @foreach (var track in GameContent.Tracks)
@@ -19,7 +24,7 @@ else
             <li class="nav-item">
                 <button class="nav-link @(track.SkillLine == selectedLine ? "active" : "")"
                         @onclick="() => selectedLine = track.SkillLine">
-                    @track.Icon @GameContent.SkillLineName(track.SkillLine)
+                    @track.Icon @track.TrackName
                 </button>
             </li>
         }
@@ -34,7 +39,11 @@ else
     <div class="card mb-4">
         <div class="card-body">
             <div class="d-flex justify-content-between">
-                <div><strong>@selectedTrack.TrackName</strong> — <span class="badge bg-primary">@standing.Name</span></div>
+                <div>
+                    <strong>@selectedTrack.TrackName</strong>
+                    <span class="text-muted">— the @GameContent.SkillLineName(selectedLine) guild</span>
+                    <span class="badge bg-primary ms-1">@standing.Name</span>
+                </div>
                 <div>@tokens @(tokens == 1 ? selectedTrack.TokenName : selectedTrack.TokenPlural) held</div>
             </div>
             @if (next is not null)
@@ -44,11 +53,11 @@ else
                 <div class="progress mt-2" style="height: 10px;">
                     <div class="progress-bar bg-primary" style="width: @(percent)%"></div>
                 </div>
-                <div class="small text-muted mt-1">@points / @next.PointsToEnter reputation to @next.Name</div>
+                <div class="small text-muted mt-1">@points / @next.PointsToEnter reputation to @next.Name — every @GameContent.SkillLineName(selectedLine) quest moves this bar</div>
             }
             else
             {
-                <div class="small text-muted mt-1">@points reputation — the track is mastered.</div>
+                <div class="small text-muted mt-1">@points reputation — the guild has no more to teach.</div>
             }
         </div>
     </div>
@@ -99,7 +108,7 @@ else
                                     <span class="badge bg-warning text-dark">Needs @view.TokensShort more @(view.TokensShort == 1 ? selectedTrack.TokenName : selectedTrack.TokenPlural)</span>
                                     break;
                                 case UnlockAvailability.StandingTooLow:
-                                    <span class="badge bg-secondary">Needs the @view.Unlock.RequiredStanding.Name standing</span>
+                                    <span class="badge bg-secondary">Needs the @view.Unlock.RequiredStanding.Name standing with @selectedTrack.TrackName</span>
                                     break;
                             }
                         </div>
@@ -126,7 +135,7 @@ else
         {
             var unlock = Party.BuyUnlock(character.Id, unlockId);
             purchaseSucceeded = true;
-            purchaseMessage = $"{unlock.Name} unlocked!";
+            purchaseMessage = $"{unlock.Name} unlocked! Find it in the inventory.";
         }
         catch (UnlockRefusedException refused)
         {

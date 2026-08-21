@@ -21,6 +21,7 @@ public sealed record Character
         TokenWallet tokens,
         OwnedUnlocks unlocks,
         ImmutableArray<string> titles,
+        ImmutableDictionary<CharacterClassId, int> classLevels,
         AccountId? linkedAccount)
     {
         Id = id;
@@ -34,6 +35,7 @@ public sealed record Character
         Tokens = tokens;
         Unlocks = unlocks;
         Titles = titles;
+        ClassLevels = classLevels;
         LinkedAccount = linkedAccount;
     }
 
@@ -58,6 +60,9 @@ public sealed record Character
     public OwnedUnlocks Unlocks { get; init; }
 
     public ImmutableArray<string> Titles { get; init; }
+
+    /// <summary>Levels held in each class. See GAME_DESIGN.md section 3.6.</summary>
+    public ImmutableDictionary<CharacterClassId, int> ClassLevels { get; init; }
 
     public AccountId? LinkedAccount { get; init; }
 
@@ -99,6 +104,7 @@ public sealed record Character
             TokenWallet.Empty,
             OwnedUnlocks.None,
             [],
+            ImmutableDictionary<CharacterClassId, int>.Empty.Add(characterClass, 1),
             null);
     }
 
@@ -188,6 +194,26 @@ public sealed record Character
     /// <summary>Changing the class keeps every earned value. See GD-18.</summary>
     public Character ChangeClass(CharacterClassId characterClass) =>
         this with { Class = characterClass };
+
+    public int ClassLevel(CharacterClassId characterClass) =>
+        ClassLevels.GetValueOrDefault(characterClass, 0);
+
+    /// <summary>Class points earned by levelling and not yet spent. See GD-34.</summary>
+    public int UnspentClassPoints => Level - ClassLevels.Values.Sum();
+
+    /// <summary>Spends one class point on a class. Permanent. See GAME_DESIGN.md 3.6.</summary>
+    public Character SpendClassPoint(CharacterClassId characterClass)
+    {
+        if (UnspentClassPoints <= 0)
+        {
+            throw new InvalidOperationException($"'{Name}' has no class point to spend.");
+        }
+
+        return this with
+        {
+            ClassLevels = ClassLevels.SetItem(characterClass, ClassLevel(characterClass) + 1)
+        };
+    }
 
     /// <summary>Changing the life stage keeps every earned value. See GD-18.</summary>
     public Character ChangeLifeStage(LifeStage lifeStage) =>

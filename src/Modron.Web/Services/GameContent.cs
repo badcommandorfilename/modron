@@ -74,6 +74,8 @@ public static class GameContent
             "Timed, plated, served. The birthday dinner, cooked by you.", "cooking-recipe-fresh-pasta", "cooking-recipe-slow-roast-lamb"),
         Unlock("cooking-chefs-hat", "The Chef's Hat", UnlockKind.Cosmetic, Cooking, Standing.Exalted, 25,
             "Worn on the character portrait. The mark of the household cook."),
+        Unlock("cooking-guild-banner", "Feast Banner of the Kitchen", UnlockKind.Consumable, Cooking, Standing.Friendly, 4,
+            "Raise it to rally the stove. For 24 hours, Kitchen quests grant one extra Chef's Mark and a quarter more experience."),
 
         // Provisioning, from content/unlocks/provisioning.yaml.
         Unlock("provisioning-weekly-list", "Method: The Standing List", UnlockKind.Recipe, Provisioning, Standing.Neutral, 3,
@@ -92,6 +94,8 @@ public static class GameContent
             "Four weeks of plans, so a bad week cannot break the food.", "provisioning-batch-cook"),
         Unlock("provisioning-full-larder", "The Full Larder", UnlockKind.Cosmetic, Provisioning, Standing.Exalted, 25,
             "A shown banner on the party page. The household never runs short."),
+        Unlock("provisioning-guild-banner", "Marching Horn of the Larder", UnlockKind.Consumable, Provisioning, Standing.Friendly, 4,
+            "Sound it before the big shop. For 24 hours, Larder quests grant one extra Forager's Mark and a quarter more experience."),
 
         // Housekeeping, from content/unlocks/housekeeping.yaml.
         Unlock("housekeeping-ten-minute-reset", "Method: The Ten Minute Reset", UnlockKind.Recipe, Housekeeping, Standing.Neutral, 3,
@@ -110,6 +114,8 @@ public static class GameContent
             "A missed Housekeeping period reduces the streak by half rather than to zero."),
         Unlock("housekeeping-the-sanctuary", "The Sanctuary", UnlockKind.Cosmetic, Housekeeping, Standing.Exalted, 25,
             "A shown banner on the party page. This house is a place to rest."),
+        Unlock("housekeeping-guild-banner", "War Drum of the Household", UnlockKind.Consumable, Housekeeping, Standing.Friendly, 4,
+            "Beat it and blitz the whole house. For 24 hours, Household quests grant one extra Warden's Mark and a quarter more experience."),
 
         // Scholar, from content/unlocks/scholar.yaml.
         Unlock("scholar-five-minute-start", "Method: The Five Minute Start", UnlockKind.Recipe, Scholar, Standing.Neutral, 3,
@@ -130,6 +136,8 @@ public static class GameContent
             "One piece, played to everyone, on a chosen date.", "scholar-scales-daily"),
         Unlock("scholar-the-loremaster", "The Loremaster", UnlockKind.Cosmetic, Scholar, Standing.Exalted, 25,
             "A title and a portrait border. Knowledge, earned slowly."),
+        Unlock("scholar-guild-banner", "Candle of Furious Study", UnlockKind.Consumable, Scholar, Standing.Friendly, 4,
+            "Light it for a study blitz. For 24 hours, Study quests grant one extra Scholar's Mark and a quarter more experience."),
 
         // Ledger, from content/unlocks/ledger.yaml.
         Unlock("ledger-open-the-envelope", "Method: Open the Envelope", UnlockKind.Recipe, Ledger, Standing.Neutral, 2,
@@ -150,6 +158,8 @@ public static class GameContent
             "One hour a year on every subscription and every rate.", "ledger-bill-calendar"),
         Unlock("ledger-the-steward", "The Steward", UnlockKind.Cosmetic, Ledger, Standing.Exalted, 25,
             "A title and a portrait border. Nothing is late any more."),
+        Unlock("ledger-guild-banner", "Seal of the Counting House", UnlockKind.Consumable, Ledger, Standing.Friendly, 4,
+            "Break the seal and face the paperwork. For 24 hours, Counting House quests grant one extra Steward's Mark and a quarter more experience."),
 
         // Apothecary, from content/unlocks/apothecary.yaml.
         Unlock("apothecary-same-place", "Method: Always the Same Place", UnlockKind.Recipe, Apothecary, Standing.Neutral, 2,
@@ -172,6 +182,8 @@ public static class GameContent
             "Care work for another character grants one extra reputation."),
         Unlock("apothecary-the-shepherd", "The Shepherd's Lantern", UnlockKind.Cosmetic, Apothecary, Standing.Exalted, 25,
             "A portrait border. Nobody in this household was left behind."),
+        Unlock("apothecary-guild-banner", "Incense of the Infirmary", UnlockKind.Consumable, Apothecary, Standing.Friendly, 4,
+            "Burn it on a care-heavy day. For 24 hours, Infirmary quests grant one extra Healer's Mark and a quarter more experience."),
     ];
 
     public static string QuestIcon(string? iconKey) => iconKey switch
@@ -189,6 +201,12 @@ public static class GameContent
         "violin" => "🎻",
         "bedroom" => "🛏️",
         "cradle" => "👶",
+        "backpack" => "🎒",
+        "bell" => "⏰",
+        "dragon" => "🐉",
+        "gift" => "🎁",
+        "flame" => "🔥",
+        "chest" => "📦",
         _ => "⚔️"
     };
 
@@ -200,6 +218,21 @@ public static class GameContent
         UnlockKind.Component => "🧰",
         UnlockKind.Enhancement => "✨",
         _ => "❔"
+    };
+
+    /// <summary>The guild a boost banner raises, or null for an ordinary unlock. See 6.7.</summary>
+    public static SkillLineId? BoostGuild(UnlockId id) =>
+        id.Value.EndsWith("-guild-banner", StringComparison.Ordinal)
+            ? Unlocks.First(unlock => unlock.Id == id).SkillLine
+            : null;
+
+    public static string RarityClass(LootRarity rarity) => rarity switch
+    {
+        LootRarity.Common => "rarity-common",
+        LootRarity.Rare => "rarity-rare",
+        LootRarity.Epic => "rarity-epic",
+        LootRarity.Unique => "rarity-unique",
+        _ => "rarity-common"
     };
 
     private static UnlockDefinition Unlock(

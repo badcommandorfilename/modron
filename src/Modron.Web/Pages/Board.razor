@@ -12,9 +12,18 @@
 else
 {
     var board = Party.BoardFor(character.Id);
-    var isChild = character.UsesSimpleBoard;
+    var isChild = Party.UsesSimpleBoard(character);
 
     <h1>@(isChild ? $"{character.Name}'s Quests" : $"Quest Board — {character.Name}")</h1>
+
+    @foreach (var boost in Party.ActiveBoosts())
+    {
+        var boostTrack = GameContent.TrackFor(boost.Guild);
+        <div class="alert alert-info py-2">
+            🚩 <strong>@boostTrack.TrackName banner flies!</strong> @BoostRemaining(boost.Until) left —
+            @GameContent.SkillLineName(boost.Guild) quests grant +1 @boostTrack.TokenName and +25% experience. Chain them!
+        </div>
+    }
 
     @if (!character.CanAct)
     {
@@ -33,10 +42,18 @@ else
             }
             <div>
                 <span class="badge bg-success me-1">+@result.Experience xp @result.SkillLineName</span>
-                <span class="badge bg-primary me-1">+@(result.Reputation + result.FavouredBonus) reputation@(result.FavouredBonus > 0 ? " (class bonus +1)" : "")</span>
+                <span class="badge bg-primary me-1">+@(result.Reputation + result.FavouredBonus + result.ProficiencyReputation) reputation@(result.FavouredBonus > 0 ? " (class bonus +1)" : "")@(result.ProficiencyReputation > 0 ? $" (proficiency +{result.ProficiencyReputation})" : "")</span>
                 <span class="badge bg-warning text-dark me-1">+@result.Tokens @result.TokenName@(result.StreakBonus > 0 ? $" (streak bonus +{result.StreakBonus})" : "")</span>
                 <span class="badge bg-danger">🔥 Streak @result.StreakLength</span>
             </div>
+            @if (result.PreparedTokens > 0)
+            {
+                <div class="mt-1">⭐ <strong>Prepared!</strong> Done inside the bonus window: +@result.PreparedTokens token.</div>
+            }
+            @if (result.AboveAndBeyondTokens > 0)
+            {
+                <div class="mt-1">🎖️ <strong>Above and Beyond!</strong> Own board already clear: +@result.AboveAndBeyondExperience xp and +@result.AboveAndBeyondTokens token.</div>
+            }
             @foreach (var level in result.SkillLevelsGained)
             {
                 <div class="mt-1 fw-bold">🎉 @result.SkillLineName skill reached level @level!</div>
@@ -44,6 +61,13 @@ else
             @foreach (var level in result.CharacterLevelsGained)
             {
                 <div class="mt-1 fw-bold">🏆 @result.SubjectName reached level @level!</div>
+            }
+            @if (result.ClassPointsAvailable > 0)
+            {
+                <div class="mt-1">
+                    ⚔️ <strong>@result.ClassPointsAvailable class point@(result.ClassPointsAvailable == 1 ? "" : "s") to spend!</strong>
+                    <a href="character/@Party.Selected?.Id.Value">Train a class on the character sheet.</a>
+                </div>
             }
             @foreach (var standing in result.StandingsGained)
             {
@@ -53,6 +77,29 @@ else
             {
                 <div class="mt-1">💞 @result.ActorName earned the same experience and reputation in @care as care credit.</div>
             }
+            @if (result.BoostTokens > 0 || result.BoostExperience > 0)
+            {
+                <div class="mt-1">🚩 Guild banner bonus: +@result.BoostExperience xp and +@result.BoostTokens token.</div>
+            }
+            @if (result.Loot is { } loot)
+            {
+                <div class="mt-2 p-2 rounded loot-drop @GameContent.RarityClass(loot.Rarity)-border">
+                    🎁 <strong>Loot!</strong>
+                    <span class="@GameContent.RarityClass(loot.Rarity)">[@loot.Rarity] @loot.Name</span>
+                    <div class="small fst-italic">@loot.Flavour</div>
+                </div>
+            }
+            @foreach (var achievement in result.AchievementsAwarded)
+            {
+                <div class="mt-2 p-2 rounded achievement-toast">
+                    🏆 <strong>Achievement earned: @achievement.Name</strong>
+                    <div class="small">@achievement.Description</div>
+                    @if (achievement.RewardTitle is not null)
+                    {
+                        <div class="small">Title gained: “@achievement.RewardTitle”</div>
+                    }
+                </div>
+            }
             @if (result.NewlyAffordable.Length > 0)
             {
                 <hr class="my-2" />
@@ -61,7 +108,7 @@ else
                 {
                     <div>@GameContent.UnlockIcon(unlock.Kind) @unlock.Name</div>
                 }
-                <button class="btn btn-sm btn-outline-success mt-2" @onclick="GoToShop">Open the Quartermaster</button>
+                <button class="btn btn-sm btn-outline-success mt-2" @onclick="GoToShop">Open the Marketplace</button>
             }
         </div>
     }
@@ -121,6 +168,10 @@ else
                         <td>
                             <strong>@entry.Quest.Name</strong>
                             <div class="small text-muted">@CadenceLabel(entry.Quest.Cadence)</div>
+                            @if (!entry.CompletedThisPeriod && BonusLabel(entry.Quest) is { } bonus)
+                            {
+                                <span class="badge bg-warning text-dark">⭐ @bonus</span>
+                            }
                         </td>
                         <td class="small">@entry.Quest.FirstStep</td>
                         <td>@GameContent.SkillLineName(entry.Quest.SkillLine)</td>
@@ -148,6 +199,66 @@ else
             </tbody>
         </table>
     }
+
+    @if (!isChild && character.CanAct)
+    {
+        var pickups = Party.PickupBoard();
+        var boardClear = Party.OwnBoardClear(character.Id);
+
+        <h3 class="mt-4">📯 Pick-up Board</h3>
+        <p class="text-muted small">
+            Shared by the whole party — anyone may take one, and the reward goes to whoever does the work.
+            @if (boardClear)
+            {
+                <strong class="rarity-unique">Your own board is clear: every pick-up pays the Above and Beyond bonus (+50% xp, +1 token)!</strong>
+            }
+            else
+            {
+                <span>Clear your own board first and each one pays the Above and Beyond bonus.</span>
+            }
+        </p>
+        @if (pickups.Count == 0)
+        {
+            <p class="text-muted small">The pick-up board is empty. A fine day for the household.</p>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var entry in pickups)
+                {
+                    var track = GameContent.TrackFor(entry.Quest.SkillLine);
+                    <div class="col-sm-6 col-lg-4 mb-3">
+                        <div class="card h-100 @(boardClear ? "border-warning" : "")">
+                            <div class="card-body">
+                                <h6 class="card-title">@GameContent.QuestIcon(entry.Quest.IconKey) @entry.Quest.Name</h6>
+                                <div class="small text-muted mb-1">@entry.Quest.FirstStep</div>
+                                <div class="small mb-2">
+                                    @entry.Quest.ExperienceReward xp · @entry.Quest.ReputationReward rep · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)
+                                </div>
+                                <button class="btn btn-primary btn-sm" @onclick="() => Complete(entry.Quest.Id)">Take it on</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        var retired = Party.RetiredOnceQuests(character.Id);
+        @if (retired.Count > 0)
+        {
+            <h4 class="mt-3">📖 Once-off ledger</h4>
+            <p class="text-muted small">Done and dusted. Reactivate one when the work comes around again — the taxes always do.</p>
+            <ul class="list-group" style="max-width: 36rem;">
+                @foreach (var quest in retired)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@GameContent.QuestIcon(quest.IconKey) <strong>@quest.Name</strong> <span class="badge bg-success ms-1">Complete</span></span>
+                        <button class="btn btn-outline-primary btn-sm" @onclick="() => Reactivate(quest.Id)">Reactivate</button>
+                    </li>
+                }
+            </ul>
+        }
+    }
 }
 
 @code {
@@ -168,7 +279,31 @@ else
         }
     }
 
-    private void GoToShop() => Navigation.NavigateTo("quartermaster");
+    private void GoToShop() => Navigation.NavigateTo("marketplace");
+
+    private void Reactivate(QuestDefinitionId questId) => Party.Reactivate(questId);
+
+    /// <summary>Positive framing only: the window is an opportunity, never a deadline. See 6.6.</summary>
+    private string? BonusLabel(QuestDefinition quest)
+    {
+        if (quest.BonusUntil is not { } bonusUntil)
+        {
+            return null;
+        }
+
+        var remaining = Party.Today.ToDateTime(bonusUntil) - DateTime.Now;
+
+        return remaining > TimeSpan.Zero ? $"Bonus expires in {Format(remaining)}" : null;
+    }
+
+    private static string Format(TimeSpan span) =>
+        span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";
+
+    private static string BoostRemaining(DateTime until)
+    {
+        var span = until - DateTime.Now;
+        return span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";
+    }
 
     private static string ShortName(string name)
     {

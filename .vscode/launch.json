@@ -2,20 +2,33 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch Modron Web",
-      "type": "pwa-chrome",
+      // Starts `dotnet run`, opens the browser and attaches the WASM debug proxy.
+      "name": "Debug Modron Web (Blazor WASM)",
+      "type": "blazorwasm",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src/Modron.Web",
+      "url": "http://localhost:5125",
+      "browser": "chrome",
+      "webRoot": "${workspaceFolder}/src/Modron.Web",
+      "timeout": 60000,
+      "preLaunchTask": "build"
+    },
+    {
+      // Fallback: run the dev server without browser debugging (breakpoints in C# only via logs).
+      "name": "Run Modron Web (no debug)",
+      "type": "coreclr",
       "request": "launch",
       "program": "dotnet",
       "args": [
         "run",
-        "--project",
-        "src/Modron.Web/Modron.Web.csproj"
+        "--launch-profile",
+        "http"
       ],
-      "cwd": "${workspaceFolder}",
-      "browser": "chrome",
-      "url": "http://localhost:5000",
-      "webRoot": "${workspaceFolder}/src/Modron.Web/wwwroot",
-      "timeout": 30000,
+      "cwd": "${workspaceFolder}/src/Modron.Web",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
       "preLaunchTask": "build"
     }
   ]

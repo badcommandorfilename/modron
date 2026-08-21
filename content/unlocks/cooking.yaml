@@ -113,3 +113,11 @@ unlocks:
     standing: exalted
     cost: 25
     description: Worn on the character portrait. The mark of the household cook.
+
+  # Guild boost. See docs/GAME_DESIGN.md section 6.7.
+  - id: cooking-guild-banner
+    name: Feast Banner of the Kitchen
+    kind: consumable
+    standing: neutral
+    cost: 4
+    description: Raise it to rally the stove. For 24 hours, Kitchen quests grant one extra Chef's Mark and a quarter more experience.

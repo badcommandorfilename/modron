@@ -17,6 +17,7 @@ quests:
     experience: 50
     reputation: 25
     tokens: 1
+    bonusUntil: "08:30"
     icon: lunchbox
 
   - id: quest-evening-meal
@@ -28,6 +29,7 @@ quests:
     experience: 60
     reputation: 25
     tokens: 2
+    bonusUntil: "19:30"
     icon: cooking-pot
 
   - id: quest-dishes
@@ -50,6 +52,7 @@ quests:
     experience: 30
     reputation: 25
     tokens: 1
+    bonusUntil: "21:00"
     icon: potion
 
   - id: quest-homework
@@ -148,6 +151,32 @@ quests:
     tokens: 1
     icon: bedroom
 
+  - id: quest-pack-schoolbag
+    name: Pack the Schoolbag
+    firstStep: Put the homework folder in first
+    assignTo: child
+    skillLine: provisioning
+    cadence: daily
+    activeDays: [sunday, monday, tuesday, wednesday, thursday]
+    experience: 40
+    reputation: 25
+    tokens: 1
+    bonusUntil: "19:30"
+    icon: backpack
+
+  - id: quest-ready-for-school
+    name: Ready for School on Time
+    firstStep: Shoes on before the clock says half past
+    assignTo: child
+    skillLine: scholar
+    cadence: daily
+    activeDays: [monday, tuesday, wednesday, thursday, friday]
+    experience: 40
+    reputation: 25
+    tokens: 1
+    bonusUntil: "08:30"
+    icon: bell
+
   # The son, six months old, infant life stage. Another character always acts.
   - id: quest-feed-and-change
     name: Tending the Youngest
@@ -171,4 +200,50 @@ quests:
     experience: 30
     reputation: 25
     tokens: 1
+    dueBy: "20:00"
     icon: potion
+  # Pick-up quests. No assignee: anyone may take them, and taking one after
+  # clearing your own board earns the Above and Beyond bonus. See 6.9.
+  - id: quest-taxes
+    name: Slay the Tax Dragon
+    firstStep: Open the folder and find last year's return
+    assignTo: anyone
+    skillLine: ledger
+    cadence: once
+    experience: 300
+    reputation: 200
+    tokens: 6
+    icon: dragon
+
+  - id: quest-birthday-present
+    name: The Birthday Offering
+    firstStep: Write down three ideas
+    assignTo: anyone
+    skillLine: provisioning
+    cadence: once
+    experience: 150
+    reputation: 100
+    tokens: 3
+    icon: gift
+
+  - id: quest-clean-oven
+    name: Purge the Blackened Depths
+    firstStep: Take everything out of the oven
+    assignTo: anyone
+    skillLine: housekeeping
+    cadence: once
+    experience: 200
+    reputation: 150
+    tokens: 4
+    icon: flame
+
+  - id: quest-outgrown-clothes
+    name: The Outgrown Hoard
+    firstStep: Empty one drawer onto the bed
+    assignTo: anyone
+    skillLine: housekeeping
+    cadence: once
+    experience: 150
+    reputation: 100
+    tokens: 3
+    icon: chest

@@ -1,0 +1,205 @@
+# Quest loot. Trophies only: a trophy grants nothing and changes no rule.
+# It is flavour, rarity and pride. See docs/GAME_DESIGN.md section 6.8.
+# Humour is the point; the reward for cooking every night deserves to be
+# Mystery Meat.
+#
+# rarity: common | rare | epic | unique. A unique drops once per character.
+# guild: a skill line, or omitted for the shared table behind every guild.
+
+loot:
+  # The Kitchen
+  - id: loot-mystery-meat
+    name: Mystery Meat
+    rarity: common
+    guild: cooking
+    flavour: It was labelled. The label was wrong.
+  - id: loot-unknown-stew
+    name: Unknown Stew
+    rarity: common
+    guild: cooking
+    flavour: Everyone had seconds. Nobody asked the question.
+  - id: loot-slightly-burnt-toast
+    name: Slightly Burnt Toast, Framed
+    rarity: common
+    guild: cooking
+    flavour: A monument to the morning you kept going anyway.
+  - id: loot-the-good-wooden-spoon
+    name: The Good Wooden Spoon
+    rarity: rare
+    guild: cooking
+    flavour: Every kitchen has one. This one is yours by right of conquest.
+  - id: loot-recipe-in-nans-handwriting
+    name: A Recipe in Nan's Handwriting
+    rarity: epic
+    guild: cooking
+    flavour: Quantities approximate. Love precise.
+  - id: loot-the-onion-of-no-tears
+    name: The Onion of No Tears
+    rarity: unique
+    guild: cooking
+    flavour: Cut it a hundred times. It never saw you cry once.
+
+  # The Larder
+  - id: loot-receipt-of-unusual-length
+    name: A Receipt of Unusual Length
+    rarity: common
+    guild: provisioning
+    flavour: Rolled, it doubles as a ceremonial staff.
+  - id: loot-the-fifth-bag-handle
+    name: The Fifth Bag, Carried Anyway
+    rarity: common
+    guild: provisioning
+    flavour: Two trips are for other households.
+  - id: loot-coin-from-the-trolley
+    name: The Trolley Coin
+    rarity: rare
+    guild: provisioning
+    flavour: Returned faithfully for years. Today it chose you.
+  - id: loot-perfectly-ripe-avocado
+    name: A Perfectly Ripe Avocado
+    rarity: epic
+    guild: provisioning
+    flavour: Caught in its eleven-second window of perfection.
+  - id: loot-the-standing-list-original
+    name: The First Standing List
+    rarity: unique
+    guild: provisioning
+    flavour: The scrap of paper that ended a thousand forgotten items.
+
+  # The Household
+  - id: loot-sock-singular
+    name: A Sock, Singular
+    rarity: common
+    guild: housekeeping
+    flavour: Its partner is adventuring in another plane of existence.
+  - id: loot-lint-of-distinction
+    name: Lint of Distinction
+    rarity: common
+    guild: housekeeping
+    flavour: From behind the sofa. Carbon dating pending.
+  - id: loot-the-lost-remote
+    name: The Long-Lost Remote
+    rarity: rare
+    guild: housekeeping
+    flavour: Found beneath the third cushion, exactly where everyone had already looked.
+  - id: loot-the-satisfying-peel
+    name: The Satisfying Peel
+    rarity: epic
+    guild: housekeeping
+    flavour: A protective film removed in one unbroken pull. Some people wait a lifetime.
+  - id: loot-the-empty-laundry-basket
+    name: The Empty Laundry Basket
+    rarity: unique
+    guild: housekeeping
+    flavour: Witnessed once, at 21:47 on a Tuesday. Never again.
+
+  # The Study
+  - id: loot-margin-doodle
+    name: A Margin Doodle of Great Merit
+    rarity: common
+    guild: scholar
+    flavour: The homework got done. The dragon got drawn. Both matter.
+  - id: loot-bookmark-actually-used
+    name: A Bookmark, Actually Used
+    rarity: common
+    guild: scholar
+    flavour: The page was saved. The corner was not folded. Civilisation holds.
+  - id: loot-the-pencil-survivor
+    name: The Pencil That Survived Sharpening
+    rarity: rare
+    guild: scholar
+    flavour: Down to two inches of pure determination.
+  - id: loot-standing-ovation-audience-of-one
+    name: A Standing Ovation, Audience of One
+    rarity: epic
+    guild: scholar
+    flavour: The violin piece landed. The cat left, which means it was good.
+  - id: loot-the-aha-moment
+    name: The Bottled Aha
+    rarity: unique
+    guild: scholar
+    flavour: The exact instant it made sense, preserved in glass.
+
+  # The Counting House
+  - id: loot-pen-that-works
+    name: A Pen That Works First Try
+    rarity: common
+    guild: ledger
+    flavour: Tested on the back of an envelope, as is tradition.
+  - id: loot-the-stapler-returned
+    name: The Stapler, Returned
+    rarity: common
+    guild: ledger
+    flavour: Borrowed in good faith. Missing for one fiscal quarter.
+  - id: loot-refund-unexpected
+    name: An Unexpected Refund
+    rarity: rare
+    guild: ledger
+    flavour: Fourteen pounds and a feeling of invincibility.
+  - id: loot-the-inbox-zero-screenshot
+    name: A Portrait of Inbox Zero
+    rarity: epic
+    guild: ledger
+    flavour: It lasted eleven minutes. The portrait is forever.
+  - id: loot-the-password-remembered
+    name: The Password, Remembered
+    rarity: unique
+    guild: ledger
+    flavour: First try. No reset email. The clerks still whisper about it.
+
+  # The Infirmary
+  - id: loot-plaster-with-dinosaurs
+    name: A Plaster with Dinosaurs On
+    rarity: common
+    guild: apothecary
+    flavour: Clinically proven to work forty percent better than plain ones.
+  - id: loot-the-clean-bib
+    name: A Bib, Briefly Clean
+    rarity: common
+    guild: apothecary
+    flavour: Photographed immediately, for the historical record.
+  - id: loot-the-full-nights-sleep
+    name: Rumour of a Full Night's Sleep
+    rarity: rare
+    guild: apothecary
+    flavour: Unconfirmed. Believed to occur in other households.
+  - id: loot-the-perfectly-timed-nap
+    name: The Perfectly Timed Nap
+    rarity: epic
+    guild: apothecary
+    flavour: Both children. Simultaneously. Forty minutes.
+  - id: loot-the-thermometer-of-truth
+    name: The Thermometer of Truth
+    rarity: unique
+    guild: apothecary
+    flavour: Read correctly on the first beep, to the astonishment of all.
+
+  # The shared table, behind every guild
+  - id: loot-small-rock
+    name: A Small Rock
+    rarity: common
+    flavour: The infant insisted. It lives on the shelf now. It has a name.
+  - id: loot-crumpled-sticker
+    name: A Crumpled Gold Star
+    rarity: common
+    flavour: Slightly used. Sentiment intact.
+  - id: loot-hair-tie-of-holding
+    name: The Hair Tie of Holding
+    rarity: common
+    flavour: Appears when needed. Vanishes when observed.
+  - id: loot-biscuit-of-fortitude
+    name: The Last Biscuit, Unclaimed
+    rarity: rare
+    flavour: Left in the tin out of respect. Taken at midnight out of necessity.
+  - id: loot-parking-spot-outside
+    name: The Parking Spot Right Outside
+    rarity: rare
+    flavour: On a rainy day, no less. Skill, obviously.
+  - id: loot-the-quiet-hour
+    name: One Quiet Hour
+    rarity: epic
+    flavour: Nobody needed anything. Nothing beeped. It was glorious.
+  - id: loot-the-family-in-agreement
+    name: The Family, In Agreement
+    rarity: unique
+    flavour: On dinner. On a Tuesday. Recorded here because nobody would believe it otherwise.

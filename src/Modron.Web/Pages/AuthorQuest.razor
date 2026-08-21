@@ -1,0 +1,157 @@
+@page "/quests/new"
+@inject PartyState Party
+@inject NavigationManager Navigation
+
+<PageTitle>Modron — New Quest</PageTitle>
+
+<h1>Write a Quest</h1>
+<p class="text-muted">
+    Any member may write a quest, for themselves or for another character. A quest
+    is a piece of real work with a named first step — the step is what gets it started.
+</p>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="mb-3">
+            <label class="form-label" for="questName">Name</label>
+            <input id="questName" type="text" class="form-control" @bind="name" placeholder="Supper for the Company" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="firstStep">First step <span class="text-muted">— the small action that starts it</span></label>
+            <input id="firstStep" type="text" class="form-control" @bind="firstStep" placeholder="Choose the meal and take the meat out" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="assignee">Assigned to</label>
+            <select id="assignee" class="form-select" @bind="assignedTo">
+                <option value="@Guid.Empty">📯 Anyone — a pick-up quest for the whole party</option>
+                @foreach (var character in Party.Characters)
+                {
+                    <option value="@character.Id.Value">@character.Name</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="guild">Guild</label>
+            <select id="guild" class="form-select" @bind="skillLine">
+                @foreach (var track in GameContent.Tracks)
+                {
+                    <option value="@track.SkillLine.Value">@track.Icon @track.TrackName (@GameContent.SkillLineName(track.SkillLine))</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="cadence">Cadence</label>
+            <select id="cadence" class="form-select" @bind="cadenceKind">
+                <option value="once">Once — done once, reactivate when it comes around again</option>
+                <option value="daily">Daily, every day</option>
+                <option value="weekdays">Daily, school days (Mon–Fri)</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+            </select>
+        </div>
+        @if (cadenceKind == "weekly")
+        {
+            <div class="mb-3">
+                <label class="form-label" for="dueDay">Due day</label>
+                <select id="dueDay" class="form-select" @bind="dueDayOfWeek">
+                    @foreach (var day in Enum.GetValues<DayOfWeek>())
+                    {
+                        <option value="@day">@day</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (cadenceKind == "monthly")
+        {
+            <div class="mb-3">
+                <label class="form-label" for="dueDayOfMonth">Due day of the month (1–28)</label>
+                <input id="dueDayOfMonth" type="number" min="1" max="28" class="form-control" @bind="dueDayOfMonth" />
+            </div>
+        }
+        <div class="row">
+            <div class="col-4 mb-3">
+                <label class="form-label" for="xp">Experience</label>
+                <input id="xp" type="number" min="1" class="form-control" @bind="experience" />
+            </div>
+            <div class="col-4 mb-3">
+                <label class="form-label" for="rep">Reputation</label>
+                <input id="rep" type="number" min="0" class="form-control" @bind="reputation" />
+            </div>
+            <div class="col-4 mb-3">
+                <label class="form-label" for="tokens">Tokens</label>
+                <input id="tokens" type="number" min="0" class="form-control" @bind="tokens" />
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="bonusUntil">Bonus window <span class="text-muted">— optional; done before this time earns an extra token</span></label>
+            <input id="bonusUntil" type="time" class="form-control" @bind="bonusUntil" />
+        </div>
+        <div class="form-check mb-3">
+            <input id="careCredit" class="form-check-input" type="checkbox" @bind="careCredit" />
+            <label class="form-check-label" for="careCredit">
+                Care work — whoever completes it for this character earns the same reward in the guild
+            </label>
+        </div>
+
+        <button class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(name))" @onclick="Create">Post the Quest</button>
+
+        @if (error is not null)
+        {
+            <div class="alert alert-danger mt-3">@error</div>
+        }
+    </div>
+</div>
+
+@code {
+    private string name = "";
+    private string firstStep = "";
+    private Guid assignedTo;
+    private string skillLine = "cooking";
+    private string cadenceKind = "once";
+    private DayOfWeek dueDayOfWeek = DayOfWeek.Saturday;
+    private int dueDayOfMonth = 1;
+    private int experience = 50;
+    private int reputation = 25;
+    private int tokens = 1;
+    private TimeOnly? bonusUntil;
+    private bool careCredit;
+    private string? error;
+
+    protected override void OnInitialized() =>
+        assignedTo = (Party.Selected ?? Party.Leader).Id.Value;
+
+    private void Create()
+    {
+        try
+        {
+            var line = new SkillLineId(skillLine);
+            var cadence = cadenceKind switch
+            {
+                "daily" => QuestCadence.EveryDay(),
+                "weekdays" => QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
+                "weekly" => QuestCadence.EveryWeek(dueDayOfWeek),
+                "monthly" => QuestCadence.EveryMonth(dueDayOfMonth),
+                _ => QuestCadence.Once()
+            };
+
+            var assignee = assignedTo == Guid.Empty
+                ? (Character?)null
+                : Party.Characters.First(character => character.Id.Value == assignedTo);
+            Party.CreateQuest(
+                name, firstStep, assignee?.Id, line, cadence,
+                experience, reputation, tokens,
+                careCredit ? line : null, null, bonusUntil);
+
+            if (assignee is not null)
+            {
+                Party.SelectCharacter(assignee.Id);
+            }
+
+            Navigation.NavigateTo("board");
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+    }
+}

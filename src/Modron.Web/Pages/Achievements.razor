@@ -1,0 +1,224 @@
+@page "/achievements"
+@inject PartyState Party
+
+<PageTitle>Modron — Achievements</PageTitle>
+
+@if (Party.Selected is not { } character)
+{
+    <h1>Achievements</h1>
+    <p>No character is selected. <a href="">Choose one from the roster</a> to see their goals.</p>
+}
+else
+{
+    var earned = Party.Achievements.Count(achievement => Party.IsAwarded(character.Id, achievement.Id));
+
+    <h1>Achievements — @character.Name</h1>
+    <p class="text-muted">
+        Long-term goals that quests feed. @earned of @Party.Achievements.Count earned.
+        An achievement grants a title and tokens, never experience — a goal is a mark of honour, not a shortcut.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <select class="form-select" style="max-width: 16rem;" @bind="guildFilter">
+            <option value="">All guilds</option>
+            @foreach (var track in GameContent.Tracks)
+            {
+                <option value="@track.SkillLine.Value">@track.Icon @track.TrackName</option>
+            }
+            <option value="character">Character milestones</option>
+        </select>
+        <div class="form-check form-switch align-self-center">
+            <input class="form-check-input" type="checkbox" id="earnedOnly" @bind="earnedOnly" />
+            <label class="form-check-label" for="earnedOnly">Earned only</label>
+        </div>
+        <button class="btn btn-outline-primary ms-auto" @onclick="() => showForm = !showForm">
+            @(showForm ? "Close" : "✍️ Write an Achievement")
+        </button>
+    </div>
+
+    @if (showForm)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>A new long-term goal</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label" for="achName">Name</label>
+                        <input id="achName" type="text" class="form-control" @bind="newName" placeholder="Iron Chef" />
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label" for="achDescription">Description</label>
+                        <input id="achDescription" type="text" class="form-control" @bind="newDescription" />
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="achKind">Goal kind</label>
+                        <select id="achKind" class="form-select" @bind="newKind">
+                            <option value="SkillStreak">A streak in a guild</option>
+                            <option value="QuestStreak">A streak on one quest</option>
+                            <option value="SkillCount">Total completions in a guild</option>
+                            <option value="Standing">Reach a standing</option>
+                            <option value="SkillLevel">Reach a skill level</option>
+                            <option value="CharacterLevel">Reach a character level</option>
+                        </select>
+                    </div>
+                    @if (newKind != "CharacterLevel")
+                    {
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label" for="achGuild">Guild</label>
+                            <select id="achGuild" class="form-select" @bind="newSkillLine">
+                                @foreach (var track in GameContent.Tracks)
+                                {
+                                    <option value="@track.SkillLine.Value">@track.TrackName</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (newKind == "QuestStreak")
+                    {
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label" for="achQuest">Quest</label>
+                            <select id="achQuest" class="form-select" @bind="newQuestId">
+                                @foreach (var quest in Party.Quests)
+                                {
+                                    <option value="@quest.Id.Value">@quest.Name (@(quest.AssignedTo is { } owner ? Party.CharacterById(owner).Name : "Anyone"))</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (newKind == "Standing")
+                    {
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label" for="achStanding">Standing</label>
+                            <select id="achStanding" class="form-select" @bind="newStanding">
+                                @foreach (var standing in ReputationLadder.Default.Standings.Where(s => s.Rank > 0))
+                                {
+                                    <option value="@standing.Id">@standing.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label" for="achValue">@ValueLabel</label>
+                            <input id="achValue" type="number" min="1" class="form-control" @bind="newValue" />
+                        </div>
+                    }
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="achTokens">Token reward</label>
+                        <input id="achTokens" type="number" min="0" class="form-control" @bind="newTokens" />
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="achTitle">Title reward <span class="text-muted">optional</span></label>
+                        <input id="achTitle" type="text" class="form-control" @bind="newTitle" placeholder="Iron Chef" />
+                    </div>
+                </div>
+                <button class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(newName))" @onclick="Create">Create Achievement</button>
+                @if (formError is not null)
+                {
+                    <div class="alert alert-danger mt-2">@formError</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var achievement in Filtered(character))
+        {
+            var isEarned = Party.IsAwarded(character.Id, achievement.Id);
+            <div class="col-md-6 col-xl-4 mb-3">
+                <div class="card h-100 @(isEarned ? "border-success" : "")">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="card-title mb-1">@(isEarned ? "🏆" : "🔒") @achievement.Name</h6>
+                            @if (isEarned)
+                            {
+                                <span class="badge bg-success">Earned</span>
+                            }
+                        </div>
+                        <p class="small mb-1">@achievement.Description</p>
+                        <div class="small text-muted">
+                            @if (achievement.RewardTokens > 0 && achievement.SkillLine is { } guild)
+                            {
+                                <span>Reward: @achievement.RewardTokens @GameContent.TrackFor(guild).TokenPlural</span>
+                            }
+                            @if (achievement.RewardTitle is not null)
+                            {
+                                <span> · Title: “@achievement.RewardTitle”</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private string guildFilter = "";
+    private bool earnedOnly;
+    private bool showForm;
+
+    private string newName = "";
+    private string newDescription = "";
+    private string newKind = "SkillStreak";
+    private string newSkillLine = "cooking";
+    private Guid newQuestId;
+    private string newStanding = "friendly";
+    private int newValue = 5;
+    private int newTokens = 2;
+    private string newTitle = "";
+    private string? formError;
+
+    private string ValueLabel => newKind switch
+    {
+        "SkillStreak" or "QuestStreak" => "Streak length",
+        "SkillCount" => "Completions",
+        "SkillLevel" => "Skill level",
+        _ => "Character level"
+    };
+
+    private IEnumerable<AchievementDefinition> Filtered(Character character) =>
+        Party.Achievements
+            .Where(achievement => guildFilter switch
+            {
+                "" => true,
+                "character" => achievement.SkillLine is null,
+                _ => achievement.SkillLine == new SkillLineId(guildFilter)
+            })
+            .Where(achievement => !earnedOnly || Party.IsAwarded(character.Id, achievement.Id))
+            .OrderByDescending(achievement => Party.IsAwarded(character.Id, achievement.Id));
+
+    private void Create()
+    {
+        try
+        {
+            formError = null;
+            var kind = Enum.Parse<AchievementTriggerKind>(newKind);
+            var quest = Party.Quests.FirstOrDefault(candidate => candidate.Id.Value == newQuestId);
+            var questKey = quest is null ? null : Party.QuestKeyOf(quest.Id) ?? quest.Id.ToString();
+            var standing = ReputationLadder.Default.Standings.First(candidate => candidate.Id == newStanding);
+
+            Party.CreateAchievement(new AchievementDefinition(
+                $"ach-custom-{Guid.NewGuid():N}",
+                newName.Trim(),
+                newDescription.Trim(),
+                kind,
+                kind == AchievementTriggerKind.CharacterLevel ? null : new SkillLineId(newSkillLine),
+                kind == AchievementTriggerKind.QuestStreak ? questKey : null,
+                newValue,
+                kind == AchievementTriggerKind.Standing ? standing : null,
+                newTokens,
+                string.IsNullOrWhiteSpace(newTitle) ? null : newTitle.Trim()));
+
+            showForm = false;
+            newName = "";
+            newDescription = "";
+            newTitle = "";
+        }
+        catch (Exception exception)
+        {
+            formError = exception.Message;
+        }
+    }
+}
