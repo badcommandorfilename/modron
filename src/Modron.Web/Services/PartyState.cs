@@ -98,6 +98,8 @@ public sealed class PartyState
     private readonly Dictionary<(CharacterId Character, string Key), int> completionsByQuest = [];
     private readonly Dictionary<(CharacterId Character, SkillLineId Line), int> bestStreakBySkill = [];
     private readonly Dictionary<(CharacterId Character, string Key), int> bestStreakByQuest = [];
+    private readonly Dictionary<(CharacterId Giver, LifeStage Recipient), int> delegationsByStage = [];
+    private readonly Dictionary<CharacterId, int> delegationsTotal = [];
     private readonly Dictionary<CharacterId, HashSet<string>> awardedAchievements = [];
     private readonly List<AchievementDefinition> achievements = [];
     private readonly List<ConsumableUseRecord> consumableUses = [];
@@ -254,8 +256,9 @@ public sealed class PartyState
         Changed?.Invoke();
     }
 
-    /// <summary>Hands the quest to another character's board. Changes no reward. See GD-37.</summary>
-    public void Delegate(QuestDefinitionId questId, CharacterId to)
+    /// <summary>Hands the quest to another character's board. Changes no reward. See GD-37.
+    /// Returns any achievement the giver earned for asking, so the screen can say so.</summary>
+    public ImmutableArray<AchievementDefinition> Delegate(QuestDefinitionId questId, CharacterId to)
     {
         var target = CharacterById(to);
 
@@ -264,9 +267,30 @@ public sealed class PartyState
             throw new InvalidOperationException($"'{target.Name}' cannot act and cannot take on work.");
         }
 
-        ReplaceQuest(quests.First(quest => quest.Id == questId) with { AssignedTo = to });
+        var quest = quests.First(candidate => candidate.Id == questId);
+        ReplaceQuest(quest with { AssignedTo = to });
+
+        var awarded = ImmutableArray<AchievementDefinition>.Empty;
+
+        // Credit the character giving the work away: asking for help is the behaviour worth rewarding.
+        if (quest.AssignedTo is { } giver && giver != to)
+        {
+            delegationsByStage[(giver, target.LifeStage)] =
+                delegationsByStage.GetValueOrDefault((giver, target.LifeStage)) + 1;
+            delegationsTotal[giver] = delegationsTotal.GetValueOrDefault(giver) + 1;
+            awarded = EvaluateAchievements(giver);
+        }
+
         Changed?.Invoke();
+
+        return awarded;
     }
+
+    /// <summary>How many quests this character has handed to others. See GD-38.</summary>
+    public int DelegationCount(CharacterId giver, LifeStage? recipient = null) =>
+        recipient is { } stage
+            ? delegationsByStage.GetValueOrDefault((giver, stage))
+            : delegationsTotal.GetValueOrDefault(giver);
 
     private void ReplaceQuest(QuestDefinition updated)
     {
@@ -603,7 +627,7 @@ public sealed class PartyState
             // A goal grants a title and tokens, never experience or reputation.
             var rewarded = CharacterById(id);
 
-            if (achievement.RewardTokens > 0 && achievement.SkillLine is { } guild)
+            if (achievement.RewardTokens > 0 && achievement.TokenGuild is { } guild)
             {
                 rewarded = rewarded.GrantTokens(guild, achievement.RewardTokens);
             }
@@ -638,6 +662,8 @@ public sealed class PartyState
             && completionsByQuest.GetValueOrDefault((character.Id, key)) >= achievement.Value,
         AchievementTriggerKind.QuestStreak => achievement.QuestKey is { } key
             && bestStreakByQuest.GetValueOrDefault((character.Id, key)) >= achievement.Value,
+        AchievementTriggerKind.DelegatedCount =>
+            DelegationCount(character.Id, achievement.DelegatedTo) >= achievement.Value,
         _ => false
     };
 

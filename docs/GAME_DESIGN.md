@@ -421,9 +421,17 @@ that the system evaluates after each completion.
 | UnlocksOwnedCount | skill line, count | That many unlocks are owned on one track |
 | SkillLineStreakReached | skill line, length | Any one quest of the skill line reaches the streak |
 | SkillLineCompletedCount | skill line, count | That many completions in the skill line in total |
+| DelegatedCount | recipient, count | The character handed that many quests to another member |
 
-These eight kinds cover the goals in CUSTOMER.md. A new kind is a new record in
+These nine kinds cover the goals in CUSTOMER.md. A new kind is a new record in
 the domain and one new case in the evaluator. No other layer changes.
+
+Delegation is counted on the character who gives the work away, not the one who
+receives it, because asking for help is the behaviour worth rewarding. The
+recipient may be narrowed to a life stage: handing work to a child teaches
+independence, handing it to an elder is teamwork, and handing it to anybody at
+all shares the burden. A single delegation counts once for its recipient's life
+stage and once for "anyone", so the broad ladder always moves.
 
 Any member may author an achievement, for themselves or for another character.
 The first release also ships `content/achievements.yaml`, a catalogue of more
@@ -890,6 +898,7 @@ Each rule below becomes a test in `tests/Modron.Domain.Tests`.
 | GD-33 | A pick-up quest rewards whoever completes it, with the Above and Beyond bonus only when the actor's own board is clear |
 | GD-34 | Class points equal character level minus total class levels, and spending one is permanent |
 | GD-35 | Class proficiency is the same formula for every class, capped at ten percent loot chance |
+| GD-38 | A delegation counts for the character who gave the work away, once for the recipient's life stage and once for anyone |
 | GD-36 | An archived definition creates no new instance and keeps its history |
 | GD-37 | Delegating a quest moves it to the chosen character's board and changes no reward |
 

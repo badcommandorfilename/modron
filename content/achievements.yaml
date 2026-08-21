@@ -646,3 +646,90 @@ achievements:
     description: Reach character level 25. Effort this permanent deserves a name this grand.
     trigger: { kind: characterLevel, value: 25 }
     reward: { title: Paragon of Persistence }
+
+  # ------------------------------------------------------------------
+  # Delegation. Counted on the character who gives the work away, because
+  # asking for help is the hard part. A single hand-off counts for the
+  # recipient's life stage and for "anyone" at once. See GAME_DESIGN.md 7.1.
+  # ------------------------------------------------------------------
+
+  # To a child: teaching independence and responsibility.
+  - id: ach-delegate-child-1
+    name: The First Lesson
+    description: Hand one quest to a child. They will do it badly, and then they will do it.
+    trigger: { kind: delegatedCount, to: child, value: 1 }
+    reward: { tokens: 1, guild: scholar }
+  - id: ach-delegate-child-2
+    name: Trusted Twice
+    description: Two quests handed to a child. The second is easier to let go of than the first.
+    trigger: { kind: delegatedCount, to: child, value: 2 }
+    reward: { tokens: 1, guild: scholar }
+  - id: ach-delegate-child-5
+    name: The Apprentice Rises
+    description: Five quests handed to a child. They are learning that the house runs on hands, not magic.
+    trigger: { kind: delegatedCount, to: child, value: 5 }
+    reward: { tokens: 2, guild: scholar }
+  - id: ach-delegate-child-10
+    name: Raising a Squire
+    description: Ten quests handed to a child. Independence is not taught in a lecture; it is handed over one task at a time.
+    trigger: { kind: delegatedCount, to: child, value: 10 }
+    reward: { tokens: 3, guild: scholar, title: Mentor }
+  - id: ach-delegate-child-20
+    name: They Do Not Need Asking
+    description: Twenty quests handed to a child. The goal was never the chores. The goal was this.
+    trigger: { kind: delegatedCount, to: child, value: 20 }
+    reward: { tokens: 5, guild: scholar, title: Raiser of Capable People }
+
+  # To an elder: working as a team.
+  - id: ach-delegate-elder-1
+    name: Ask the Elder
+    description: Hand one quest to an elder. Being useful is its own medicine.
+    trigger: { kind: delegatedCount, to: elder, value: 1 }
+    reward: { tokens: 1, guild: wellbeing }
+  - id: ach-delegate-elder-2
+    name: Two Pairs of Hands
+    description: Two quests handed to an elder. The work halves and the day lengthens.
+    trigger: { kind: delegatedCount, to: elder, value: 2 }
+    reward: { tokens: 1, guild: wellbeing }
+  - id: ach-delegate-elder-5
+    name: The Council Sits
+    description: Five quests handed to an elder. Experience, finally consulted.
+    trigger: { kind: delegatedCount, to: elder, value: 5 }
+    reward: { tokens: 2, guild: wellbeing }
+  - id: ach-delegate-elder-10
+    name: Shoulder to Shoulder
+    description: Ten quests handed to an elder. Nobody in this house carries alone.
+    trigger: { kind: delegatedCount, to: elder, value: 10 }
+    reward: { tokens: 3, guild: wellbeing, title: Comrade }
+  - id: ach-delegate-elder-20
+    name: The Household Moves as One
+    description: Twenty quests handed to an elder. A party, in the truest sense of the word.
+    trigger: { kind: delegatedCount, to: elder, value: 20 }
+    reward: { tokens: 5, guild: wellbeing, title: Keeper of the Round Table }
+
+  # To anyone: sharing the burden.
+  - id: ach-delegate-any-1
+    name: The Word "Help"
+    description: Hand one quest to anybody at all. The hardest sentence in the language, said once.
+    trigger: { kind: delegatedCount, to: anyone, value: 1 }
+    reward: { tokens: 1, guild: housekeeping }
+  - id: ach-delegate-any-2
+    name: Not Everything, Not Alone
+    description: Two quests handed on. The list was never meant to be one person's.
+    trigger: { kind: delegatedCount, to: anyone, value: 2 }
+    reward: { tokens: 1, guild: housekeeping }
+  - id: ach-delegate-any-5
+    name: The Load Spread
+    description: Five quests handed on. Five things you are no longer carrying at 11pm.
+    trigger: { kind: delegatedCount, to: anyone, value: 5 }
+    reward: { tokens: 2, guild: housekeeping }
+  - id: ach-delegate-any-10
+    name: Quartermaster of the Party
+    description: Ten quests handed on. Knowing who should do a thing is a skill of its own.
+    trigger: { kind: delegatedCount, to: anyone, value: 10 }
+    reward: { tokens: 3, guild: housekeeping, title: Delegator }
+  - id: ach-delegate-any-20
+    name: The Burden Shared
+    description: Twenty quests handed on. You stopped being the only one who knew what needed doing.
+    trigger: { kind: delegatedCount, to: anyone, value: 20 }
+    reward: { tokens: 5, guild: housekeeping, title: Shoulders of the Household }

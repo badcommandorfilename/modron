@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using FluentAssertions;
+using Modron.Domain.Characters;
 using Modron.Domain.Quests;
+using Modron.Domain.Skills;
 using Modron.Web.Services;
 
 namespace Modron.Web.Tests;
@@ -96,6 +98,43 @@ public sealed class SeedContentTests
             .Distinct();
 
         questKeys.Should().AllSatisfy(key => seedIds.Should().Contain(key));
+    }
+
+    [Fact]
+    public void GivenAQuestIsDelegated_WhenTheGiverHandsItOn_ThenTheDelegationAchievementIsAwarded()
+    {
+        var party = NewParty();
+        var leader = party.Leader;
+        var child = party.Characters.First(character => character.LifeStage == LifeStage.Child);
+
+        var quest = party.BoardFor(leader.Id).First(entry => !entry.CompletedThisPeriod).Quest;
+        party.Delegate(quest.Id, child.Id);
+
+        // Counted on the giver, for the child's stage and for anyone at once. See GD-38.
+        party.DelegationCount(leader.Id, LifeStage.Child).Should().Be(1);
+        party.DelegationCount(leader.Id).Should().Be(1);
+        party.DelegationCount(child.Id).Should().Be(0);
+
+        party.IsAwarded(leader.Id, "ach-delegate-child-1").Should().BeTrue();
+        party.IsAwarded(leader.Id, "ach-delegate-any-1").Should().BeTrue();
+        party.IsAwarded(leader.Id, "ach-delegate-elder-1").Should().BeFalse();
+        party.IsAwarded(leader.Id, "ach-delegate-child-2").Should().BeFalse();
+    }
+
+    [Fact]
+    public void GivenADelegationAchievement_WhenItIsAwarded_ThenItsTokensLandInTheNamedGuild()
+    {
+        var party = NewParty();
+        var leader = party.Leader;
+        var elder = party.Characters.First(character => character.LifeStage == LifeStage.Elder);
+
+        var before = party.Leader.TokenBalance(SkillLineCatalogue.Wellbeing);
+        var quest = party.BoardFor(leader.Id).First(entry => !entry.CompletedThisPeriod).Quest;
+        party.Delegate(quest.Id, elder.Id);
+
+        // The trigger names no guild, so the reward's own guild decides where the tokens go.
+        party.IsAwarded(leader.Id, "ach-delegate-elder-1").Should().BeTrue();
+        party.Leader.TokenBalance(SkillLineCatalogue.Wellbeing).Should().BeGreaterThan(before);
     }
 
     private static string Read(string relativePath) =>

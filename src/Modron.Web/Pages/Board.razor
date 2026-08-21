@@ -31,6 +31,25 @@ else
         </div>
     }
 
+    @if (delegatedNote is { } note)
+    {
+        @if (delegatedAwards.FirstOrDefault() is { } headline)
+        {
+            <Celebration @key="(3, celebrationId)" Kind="CelebrationKind.Achievement" Banner="ACHIEVEMENT" Subtitle="@headline.Name" />
+        }
+
+        <div class="alert alert-info" @key="(4, celebrationId)">
+            🤝 @note
+            @foreach (var earned in delegatedAwards)
+            {
+                <div class="mt-2 p-2 rounded achievement-toast">
+                    🏆 <strong>Achievement earned: @earned.Name</strong>
+                    <div class="small">@earned.Description</div>
+                </div>
+            }
+        </div>
+    }
+
     @if (lastResult is { } result)
     {
         var highlight = Highlight(result);
@@ -250,12 +269,16 @@ else
     private CompletionResult? lastResult;
     private string? completionError;
     private QuestDefinitionId? delegatingId;
+    private string? delegatedNote;
+    private System.Collections.Immutable.ImmutableArray<AchievementDefinition> delegatedAwards = [];
     private QuestDefinitionId? lastCompletedId;
     private int celebrationId;
 
     private void Complete(QuestDefinitionId questId)
     {
         completionError = null;
+        delegatedNote = null;
+        delegatedAwards = [];
 
         try
         {
@@ -314,8 +337,14 @@ else
 
     private void DelegateTo(QuestDefinitionId questId, CharacterId member)
     {
-        Party.Delegate(questId, member);
+        var quest = Party.Quests.First(candidate => candidate.Id == questId);
+        var awarded = Party.Delegate(questId, member);
+
         delegatingId = null;
+        delegatedNote = $"{quest.Name} handed to {Party.CharacterById(member).Name}.";
+        delegatedAwards = awarded;
+        lastResult = null;
+        celebrationId++;
     }
 
     /// <summary>Positive framing only: the window is an opportunity, never a deadline. See 6.6.</summary>

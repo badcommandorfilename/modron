@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using Modron.Domain.Characters;
 using Modron.Domain.Identity;
 using Modron.Domain.Reputation;
 using YamlDotNet.Serialization;
@@ -16,7 +17,8 @@ public enum AchievementTriggerKind
     SkillLevel,
     CharacterLevel,
     Standing,
-    UnlocksOwned
+    UnlocksOwned,
+    DelegatedCount
 }
 
 /// <summary>A long-term goal. See docs/GAME_DESIGN.md section 7.</summary>
@@ -30,7 +32,13 @@ public sealed record AchievementDefinition(
     int Value,
     Standing? RequiredStanding,
     int RewardTokens,
-    string? RewardTitle);
+    string? RewardTitle,
+    LifeStage? DelegatedTo = null,
+    SkillLineId? RewardGuild = null)
+{
+    /// <summary>Where reward tokens land: the named guild, else the trigger's own.</summary>
+    public SkillLineId? TokenGuild => RewardGuild ?? SkillLine;
+}
 
 public enum LootRarity
 {
@@ -231,7 +239,23 @@ public static class ContentYaml
             entry.Trigger.Value ?? 0,
             ParseStanding(entry.Trigger.Standing, entry.Id),
             entry.Reward?.Tokens ?? 0,
-            entry.Reward?.Title);
+            entry.Reward?.Title,
+            ParseRecipient(entry.Trigger.To, entry.Id),
+            string.IsNullOrWhiteSpace(entry.Reward?.Guild) ? null : new SkillLineId(entry.Reward.Guild));
+    }
+
+    /// <summary>"anyone" is null: any recipient counts. Otherwise a life stage.
+    /// </summary>
+    private static LifeStage? ParseRecipient(string? to, string id)
+    {
+        if (string.IsNullOrWhiteSpace(to) || to.Equals("anyone", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return Enum.TryParse<LifeStage>(to, ignoreCase: true, out var stage)
+            ? stage
+            : throw new InvalidOperationException($"Achievement '{id}' names an unknown recipient '{to}'.");
     }
 
     private static LootItem ToLootItem(LootEntry entry)
@@ -287,12 +311,14 @@ public static class ContentYaml
         public string? QuestKey { get; set; }
         public int? Value { get; set; }
         public string? Standing { get; set; }
+        public string? To { get; set; }
     }
 
     private sealed class RewardEntry
     {
         public int? Tokens { get; set; }
         public string? Title { get; set; }
+        public string? Guild { get; set; }
     }
 
     private sealed class LootFile
