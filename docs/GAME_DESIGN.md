@@ -89,15 +89,19 @@ Notes on this table:
 ### 3.3 Life stage
 
 A life stage is the mechanical part of the character. It sets what the character
-can do in the application and how the screen looks. It is separate from the
-class, so a six month old child can be a Paragon.
+can do in the application. It is separate from the class, so a six month old
+child can be a Paragon.
 
-| Life stage | Can hold an account | Can act for itself | Screen |
-| --- | --- | --- | --- |
-| Adult | yes | yes | Full |
-| Elder | yes | yes | Full, larger text |
-| Child | yes, later | yes, with a picture board | Simple |
-| Infant | no | no | Care view. Another character acts |
+| Life stage | Can hold an account | Can act for itself |
+| --- | --- | --- |
+| Adult | yes | yes |
+| Elder | yes | yes |
+| Child | yes, later | yes |
+| Infant | no | no. Another character acts |
+
+Every character uses the same screens. Anyone able to complete their own work
+can read the detail of it, and a second interface would be one more thing to
+build, test and keep honest for no gain.
 
 The life stage never changes the reward rules. A quest completed for an infant
 grants the same experience as the same quest completed by an adult. Care work is
@@ -241,8 +245,8 @@ that has not happened.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| Name | text | Required. Shown on the board |
-| FirstStep | text | Optional. The named small action that starts the work |
+| Name | text | Required. Shown on the board. The fantasy lives here |
+| TaskGoal | text | Required. A literal, unambiguous statement of what must be done, in plain language: "check remaining nappies, formula, zinc cream". No flavour, no room for interpretation |
 | AssignedTo | character identifier or empty | Empty makes it a pick-up quest for the whole party. See section 6.9 |
 | SkillLine | skill line identifier | Required. Where the experience goes |
 | Cadence | Daily, Weekly, Monthly or Once | Required. Once is the default |
@@ -343,7 +347,7 @@ build.
 
 ### 6.7 Guild boosts
 
-Each guild sells a boost consumable at its marketplace stall, in the shape of a
+Each guild sells a boost consumable at its market stall, in the shape of a
 banner. Using one raises that guild's quests for the next 24 hours:
 
 1. Each quest of that guild grants one extra token.
@@ -388,6 +392,17 @@ Taking one on after finishing your own work is the mark of a true guildmate,
 and pays accordingly: when every quest on the actor's own board for the day is
 already complete, a pick-up quest grants the Above and Beyond bonus — half
 again the experience, rounded up, and one extra token.
+
+### 6.10 Delegation
+
+Any member may delegate an assigned quest to another character who can act,
+instead of completing it. The quest moves to that character's board and the
+reward goes to whoever does the work.
+
+Delegation sits next to completion in the interface, deliberately. The failure
+mode of this household is one person quietly going under while holding every
+duty; handing a task over must be one tap, visible, and free of guilt. Shared
+work is the point of a party.
 
 ## 7. Achievements
 
@@ -457,7 +472,7 @@ the World of Warcraft wiki pages for Reputation and for Daily cooking quests.
 
 Every skill line is represented by a guild. The guild is the face of the
 reputation track: quests of a skill line earn standing with its guild, and the
-guild's stall in the marketplace sells the rewards of that track. Reputation is
+guild's stall in the market sells the rewards of that track. Reputation is
 never lost.
 
 | Skill line | Guild |
@@ -468,10 +483,6 @@ never lost.
 | Scholar | The Study |
 | Ledger | The Counting House |
 | Apothecary | The Infirmary |
-
-The interface states this loop explicitly wherever it appears: a quest names
-its guild, a completion names the standing it moved, and the marketplace names
-the guild whose stall is open.
 
 The tiers use the World of Warcraft names, starting at Neutral. The lower hostile
 tiers are not used, because nothing in a household should begin as hostile.
@@ -625,6 +636,7 @@ content/
     reputation-tracks.yaml
     achievements.yaml
     loot.yaml
+    quest-templates.yaml
     unlocks/
         cooking.yaml
         provisioning.yaml
@@ -662,6 +674,18 @@ The first screen shows every character in the party as a card. Each card shows
 the name, the class, the level, the experience bar and the count of quests
 that are still open today.
 
+Each card also carries a quest tracker, in the style of the objective tracker
+of the source game: the character's open quests for today, each with its icon
+and name, ordered by urgency. A quest whose bonus window has passed sorts
+first and shows its time in red; a window closing soon shows in orange; an
+open window shows its countdown in gold; work with no window sits below. The
+tracker exists because a task that is not visible does not exist — the whole
+day must be readable in one glance from this one screen, without opening
+anything.
+
+Below the character cards, the shared pick-up quests appear last, as the
+optional extras they are.
+
 Nothing else happens until a character is selected. This is the rule from CUS-04.
 It gives the person one decision at a time.
 
@@ -692,23 +716,13 @@ tokens gained, the skill bar moving, the standing bar moving, and any level or
 standing reached. If the new tokens have made an unlock affordable, the screen
 says so and offers the shop.
 
-### 9.4 Child board
-
-For the child life stage: no more than three quests at one time, one picture for
-each quest, no more than four words for each name, and a large target to
-complete. This is the rule from CUS-10.
-
-The simple board is the "simple board" display setting on the character sheet
-(section 9.8). It defaults on for the child life stage and may be turned on or
-off for any character.
-
-### 9.5 Reminder panel
+### 9.4 Reminder panel
 
 Two lists for the whole party. Due today, and late. Each entry names the
 character it belongs to, and an entry with a deadline (section 6.6) shows its
 countdown. This is the rule from CUS-15.
 
-### 9.6 The marketplace
+### 9.5 The Market
 
 The reward shop. One stall for each guild, shown as one tab for each skill
 line. The screen states the loop in plain sight: work earns guild standing and
@@ -731,14 +745,43 @@ Every unlock shows in one of four states, and none is ever hidden:
 Showing a locked reward is the point. The person needs to see what the next week
 of work buys. A hidden reward motivates nobody.
 
-### 9.7 Author screens
+### 9.6 Author screens
 
 Forms for quest definitions and achievements are open to every member: any
 member may write a quest or an achievement, for themselves or for another
-character. The unlock form is reachable by the leader only. Every field in the
-tables above is editable here. This is how the content
-stays out of the code, and how the household adds a recipe, a chore or a goal
-that it actually wants.
+character. The unlock form is reachable by the leader only.
+
+Writing a quest is a guided path, in this order:
+
+1. Start from a template: one of the common tasks in
+   `content/quest-templates.yaml`, a copy of an existing quest, or blank.
+2. Name the quest and state the task goal in plain, literal language.
+3. Choose the guild, the cadence and an optional bonus window.
+4. Choose a reward tier. Custom numbers stay available, but two tiers cover
+   almost everything:
+
+| Tier | Experience | Reputation | Tokens | Meant for |
+| --- | --- | --- | --- | --- |
+| Standard | 50 | 25 | 1 | Everyday work |
+| Elite | 120 | 80 | 3 | Heavy, avoided or rare work |
+| Custom | any | any | any | When the tiers do not fit |
+
+5. Assign it, last. The assignee is the final decision because the work should
+   be defined before it is given — and "Anyone" is always on the list.
+
+### 9.7 Quest management
+
+The leader's console for the household setup. It lists every quest definition
+with its assignee, cadence, rewards and state, and offers:
+
+1. An active toggle. Switching a quest off retires it: it creates no new
+   instance and keeps its history, per section 6.2. Switching it back on
+   returns it to its board.
+2. Edit rewards, by tier or by number.
+3. Add from the template library: fifty common household tasks shipped in
+   `content/quest-templates.yaml`, each with a literal task goal, a suggested
+   guild, cadence and tier. Adding one opens the guided path with everything
+   prefilled, so the leader only confirms and assigns.
 
 ### 9.8 Character sheet
 
@@ -759,7 +802,6 @@ that character and never changes a reward rule:
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| Simple board | on, off | On for the child life stage, off otherwise |
 | Theme | light, dark | Light |
 
 ### 9.9 Inventory
@@ -818,6 +860,8 @@ Each rule below becomes a test in `tests/Modron.Domain.Tests`.
 | GD-33 | A pick-up quest rewards whoever completes it, with the Above and Beyond bonus only when the actor's own board is clear |
 | GD-34 | Class points equal character level minus total class levels, and spending one is permanent |
 | GD-35 | Class proficiency is the same formula for every class, capped at ten percent loot chance |
+| GD-36 | An archived definition creates no new instance and keeps its history |
+| GD-37 | Delegating a quest moves it to the chosen character's board and changes no reward |
 
 ## 11. Not in the first release
 

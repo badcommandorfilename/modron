@@ -138,18 +138,6 @@ else
 
     <div class="card" style="max-width: 30rem;">
         <div class="card-body">
-            <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" id="simpleBoard"
-                       checked="@Party.UsesSimpleBoard(sheet)"
-                       @onchange="e => Party.SetSimpleBoard(sheet.Id, (bool)e.Value!)" />
-                <label class="form-check-label" for="simpleBoard">
-                    Simple board — big pictures, few words, large targets
-                    @if (sheet.LifeStage == LifeStage.Child)
-                    {
-                        <span class="text-muted">(default for the child life stage)</span>
-                    }
-                </label>
-            </div>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="darkMode"
                        checked="@(Party.SettingsFor(sheet.Id).Theme == "dark")"

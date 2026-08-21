@@ -12,9 +12,8 @@
 else
 {
     var board = Party.BoardFor(character.Id);
-    var isChild = Party.UsesSimpleBoard(character);
 
-    <h1>@(isChild ? $"{character.Name}'s Quests" : $"Quest Board — {character.Name}")</h1>
+    <h1>Quest Board — @character.Name</h1>
 
     @foreach (var boost in Party.ActiveBoosts())
     {
@@ -118,89 +117,71 @@ else
         <div class="alert alert-warning">@completionError</div>
     }
 
-    @if (isChild)
-    {
-        <div class="row">
-            @foreach (var entry in board.Take(3))
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Quest</th>
+                <th>Task goal</th>
+                <th>Skill line</th>
+                <th>Reward</th>
+                <th>Streak</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in board)
             {
-                <div class="col-12 col-md-4 mb-4">
-                    <div class="card text-center h-100 child-quest @(entry.CompletedThisPeriod ? "bg-light" : "")">
-                        <div class="card-body">
-                            <div style="font-size: 5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</div>
-                            <h4>@ShortName(entry.Quest.Name)</h4>
-                            @if (entry.CompletedThisPeriod)
-                            {
-                                <div style="font-size: 3rem;">🌟</div>
-                            }
-                            else
-                            {
-                                <button class="btn btn-success btn-lg w-100 py-3" style="font-size: 1.5rem;"
-                                        @onclick="() => Complete(entry.Quest.Id)">
-                                    Done!
-                                </button>
-                            }
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-    }
-    else
-    {
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>Quest</th>
-                    <th>First step</th>
-                    <th>Skill line</th>
-                    <th>Reward</th>
-                    <th>Streak</th>
-                    <th></th>
+                var track = GameContent.TrackFor(entry.Quest.SkillLine);
+                <tr class="@(entry.CompletedThisPeriod ? "table-success" : "")">
+                    <td style="font-size: 1.5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</td>
+                    <td>
+                        <strong>@entry.Quest.Name</strong>
+                        <div class="small text-muted">@CadenceLabel(entry.Quest.Cadence)</div>
+                        @if (!entry.CompletedThisPeriod && BonusLabel(entry.Quest) is { } bonus)
+                        {
+                            <span class="badge bg-warning text-dark">⭐ @bonus</span>
+                        }
+                    </td>
+                    <td class="small">@entry.Quest.TaskGoal</td>
+                    <td>@GameContent.SkillLineName(entry.Quest.SkillLine)</td>
+                    <td class="small">
+                        @entry.Quest.ExperienceReward xp · @entry.Quest.ReputationReward rep · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)
+                    </td>
+                    <td>
+                        @if (entry.Streak.Length > 0)
+                        {
+                            <span class="badge bg-danger">🔥 @entry.Streak.Length</span>
+                        }
+                    </td>
+                    <td>
+                        @if (entry.CompletedThisPeriod)
+                        {
+                            <span class="badge bg-success">Complete</span>
+                        }
+                        else if (delegatingId == entry.Quest.Id)
+                        {
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var member in Party.Characters.Where(c => c.CanAct && c.Id != character.Id))
+                                {
+                                    <button class="btn btn-outline-primary btn-sm" @onclick="() => DelegateTo(entry.Quest.Id, member.Id)">@member.Name</button>
+                                }
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => delegatingId = null">✕</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary btn-sm me-1" @onclick="() => Complete(entry.Quest.Id)">Complete</button>
+                            <button class="btn btn-outline-secondary btn-sm" title="Hand this quest to another party member — sharing duty is the point of a party"
+                                    @onclick="() => delegatingId = entry.Quest.Id">Delegate</button>
+                        }
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (var entry in board)
-                {
-                    var track = GameContent.TrackFor(entry.Quest.SkillLine);
-                    <tr class="@(entry.CompletedThisPeriod ? "table-success" : "")">
-                        <td style="font-size: 1.5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</td>
-                        <td>
-                            <strong>@entry.Quest.Name</strong>
-                            <div class="small text-muted">@CadenceLabel(entry.Quest.Cadence)</div>
-                            @if (!entry.CompletedThisPeriod && BonusLabel(entry.Quest) is { } bonus)
-                            {
-                                <span class="badge bg-warning text-dark">⭐ @bonus</span>
-                            }
-                        </td>
-                        <td class="small">@entry.Quest.FirstStep</td>
-                        <td>@GameContent.SkillLineName(entry.Quest.SkillLine)</td>
-                        <td class="small">
-                            @entry.Quest.ExperienceReward xp · @entry.Quest.ReputationReward rep · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)
-                        </td>
-                        <td>
-                            @if (entry.Streak.Length > 0)
-                            {
-                                <span class="badge bg-danger">🔥 @entry.Streak.Length</span>
-                            }
-                        </td>
-                        <td>
-                            @if (entry.CompletedThisPeriod)
-                            {
-                                <span class="badge bg-success">Complete</span>
-                            }
-                            else
-                            {
-                                <button class="btn btn-primary btn-sm" @onclick="() => Complete(entry.Quest.Id)">Complete</button>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+            }
+        </tbody>
+    </table>
 
-    @if (!isChild && character.CanAct)
+    @if (character.CanAct)
     {
         var pickups = Party.PickupBoard();
         var boardClear = Party.OwnBoardClear(character.Id);
@@ -231,7 +212,7 @@ else
                         <div class="card h-100 @(boardClear ? "border-warning" : "")">
                             <div class="card-body">
                                 <h6 class="card-title">@GameContent.QuestIcon(entry.Quest.IconKey) @entry.Quest.Name</h6>
-                                <div class="small text-muted mb-1">@entry.Quest.FirstStep</div>
+                                <div class="small text-muted mb-1">@entry.Quest.TaskGoal</div>
                                 <div class="small mb-2">
                                     @entry.Quest.ExperienceReward xp · @entry.Quest.ReputationReward rep · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)
                                 </div>
@@ -264,6 +245,7 @@ else
 @code {
     private CompletionResult? lastResult;
     private string? completionError;
+    private QuestDefinitionId? delegatingId;
 
     private void Complete(QuestDefinitionId questId)
     {
@@ -282,6 +264,12 @@ else
     private void GoToShop() => Navigation.NavigateTo("marketplace");
 
     private void Reactivate(QuestDefinitionId questId) => Party.Reactivate(questId);
+
+    private void DelegateTo(QuestDefinitionId questId, CharacterId member)
+    {
+        Party.Delegate(questId, member);
+        delegatingId = null;
+    }
 
     /// <summary>Positive framing only: the window is an opportunity, never a deadline. See 6.6.</summary>
     private string? BonusLabel(QuestDefinition quest)
@@ -303,12 +291,6 @@ else
     {
         var span = until - DateTime.Now;
         return span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";
-    }
-
-    private static string ShortName(string name)
-    {
-        var words = name.Split(' ');
-        return words.Length <= 4 ? name : string.Join(' ', words.Take(4));
     }
 
     private static string CadenceLabel(QuestCadence cadence) => cadence.Kind switch

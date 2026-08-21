@@ -2,20 +2,18 @@
 @page "/quartermaster"
 @inject PartyState Party
 
-<PageTitle>Modron — Marketplace</PageTitle>
+<PageTitle>Modron — Market</PageTitle>
 
 @if (Party.Selected is not { } character)
 {
-    <h1>The Marketplace</h1>
+    <h1>The Market</h1>
     <p>No character is selected. <a href="">Choose one from the roster</a> to browse the stalls.</p>
 }
 else
 {
-    <h1>The Marketplace — @character.Name</h1>
+    <h1>The Market — @character.Name</h1>
     <p class="text-muted">
-        One stall for each guild. Quests earn guild standing and guild tokens;
-        standing opens a stall's tiers; tokens pay for the goods. Every reward is
-        shown, locked or not — the next week of work should always have a visible prize.
+        Spend your tokens and reputation to unlock new recipes, cosmetics, components, enhancements and consumables. Each guild has its own stall, and each stall has its own currency: tokens earned from quests of that guild.
     </p>
 
     <ul class="nav nav-tabs mb-3">

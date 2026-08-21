@@ -1,0 +1,377 @@
+# Quest templates: fifty common household tasks for the guided quest path.
+# Each has a fantasy name and a literal, unambiguous task goal. The leader
+# picks one, the guided form prefills, and the last step assigns it.
+# See docs/GAME_DESIGN.md 9.7 and 9.7a.
+#
+# tier: standard (50 xp / 25 rep / 1 token) or elite (120 xp / 80 rep / 3 tokens).
+# cadence is a suggestion: once | daily | weekdays | weekly | monthly.
+
+templates:
+  # Cooking — The Kitchen
+  - id: tpl-cook-dinner
+    name: Supper for the Company
+    taskGoal: Decide tonight's dinner, prep ingredients, cook and serve
+    skillLine: cooking
+    cadence: daily
+    tier: standard
+    icon: cooking-pot
+  - id: tpl-cook-breakfast
+    name: The Dawn Fry-Up
+    taskGoal: Cook and serve breakfast for everyone before school
+    skillLine: cooking
+    cadence: weekdays
+    tier: standard
+    icon: cooking-pot
+  - id: tpl-batch-cook
+    name: The Great Cauldron Day
+    taskGoal: Batch cook four freezer meals and label them with the date
+    skillLine: cooking
+    cadence: weekly
+    tier: elite
+    icon: cooking-pot
+  - id: tpl-bake-treat
+    name: Sweetworks for the Party
+    taskGoal: Bake something for the week's lunchboxes and store it in a tin
+    skillLine: cooking
+    cadence: weekly
+    tier: standard
+    icon: cooking-pot
+  - id: tpl-meal-plan
+    name: The Menu of the Week
+    taskGoal: Write next week's dinner plan and pin it to the fridge
+    skillLine: cooking
+    cadence: weekly
+    tier: standard
+    icon: scroll
+  - id: tpl-new-recipe
+    name: Uncharted Flavours
+    taskGoal: Cook one recipe you have never made before
+    skillLine: cooking
+    cadence: once
+    tier: elite
+    icon: cooking-pot
+  - id: tpl-freezer-audit
+    name: Census of the Cold Vault
+    taskGoal: List everything in the freezer and throw out anything past its date
+    skillLine: cooking
+    cadence: once
+    tier: standard
+    icon: chest
+
+  # Provisioning — The Larder
+  - id: tpl-groceries
+    name: Provisioning the Expedition
+    taskGoal: Buy everything on the standing grocery list
+    skillLine: provisioning
+    cadence: weekly
+    tier: elite
+    icon: basket
+  - id: tpl-lunchboxes
+    name: Marching Rations
+    taskGoal: "Pack each lunchbox: sandwich, fruit, snack, filled water bottle"
+    skillLine: provisioning
+    cadence: weekdays
+    tier: standard
+    icon: lunchbox
+  - id: tpl-pantry-restock
+    name: Restock the Stores
+    taskGoal: Check pantry staples (rice, pasta, oil, flour) and add gaps to the list
+    skillLine: provisioning
+    cadence: weekly
+    tier: standard
+    icon: basket
+  - id: tpl-baby-supplies
+    name: Supplies for the Youngest
+    taskGoal: Check remaining nappies, formula, zinc cream; buy whatever is low
+    skillLine: provisioning
+    cadence: weekly
+    tier: standard
+    icon: bottle
+  - id: tpl-school-uniforms
+    name: The Armoury Inspection
+    taskGoal: Check school uniforms fit and are clean for Monday; note replacements needed
+    skillLine: provisioning
+    cadence: weekly
+    tier: standard
+    icon: chest
+  - id: tpl-pack-schoolbag
+    name: Pack the Schoolbag
+    taskGoal: Homework folder, reading book, hat and water bottle in the bag
+    skillLine: provisioning
+    cadence: daily
+    tier: standard
+    icon: backpack
+  - id: tpl-birthday-present
+    name: The Birthday Offering
+    taskGoal: Choose, buy and wrap the birthday present
+    skillLine: provisioning
+    cadence: once
+    tier: elite
+    icon: gift
+  - id: tpl-holiday-packing
+    name: Muster for the March
+    taskGoal: Write the packing list and pack the bags two days before the trip
+    skillLine: provisioning
+    cadence: once
+    tier: elite
+    icon: chest
+
+  # Housekeeping — The Household
+  - id: tpl-dishes
+    name: Scouring the Cauldrons
+    taskGoal: Wash, dry and put away all dishes; wipe down the sink
+    skillLine: housekeeping
+    cadence: daily
+    tier: standard
+    icon: dishes
+  - id: tpl-laundry
+    name: The Vestment Cycle
+    taskGoal: Wash, hang, fold and put away one full load of laundry
+    skillLine: housekeeping
+    cadence: daily
+    tier: standard
+    icon: chest
+  - id: tpl-bins-out
+    name: Tribute for the Collectors
+    taskGoal: Put the bins out the night before collection; bring them in after
+    skillLine: housekeeping
+    cadence: weekly
+    tier: standard
+    icon: chest
+  - id: tpl-bathroom-clean
+    name: Purify the Springs
+    taskGoal: Clean the toilet, basin, shower and bathroom floor
+    skillLine: housekeeping
+    cadence: weekly
+    tier: elite
+    icon: dishes
+  - id: tpl-vacuum
+    name: Sweep the Keep
+    taskGoal: Vacuum every floor and mop the kitchen
+    skillLine: housekeeping
+    cadence: weekly
+    tier: standard
+    icon: bedroom
+  - id: tpl-change-sheets
+    name: Fresh Linens for the Barracks
+    taskGoal: Strip, wash and remake every bed in the house
+    skillLine: housekeeping
+    cadence: weekly
+    tier: standard
+    icon: bedroom
+  - id: tpl-tidy-room
+    name: Tidy Your Room
+    taskGoal: Toys in the box, clothes in the basket, books on the shelf
+    skillLine: housekeeping
+    cadence: daily
+    tier: standard
+    icon: bedroom
+  - id: tpl-clean-oven
+    name: Purge the Blackened Depths
+    taskGoal: Remove racks, apply oven cleaner, wait, scrub and wipe clean
+    skillLine: housekeeping
+    cadence: once
+    tier: elite
+    icon: flame
+  - id: tpl-clean-fridge
+    name: Cleanse the Cold Larder
+    taskGoal: Empty the fridge, bin expired food, wipe every shelf
+    skillLine: housekeeping
+    cadence: monthly
+    tier: standard
+    icon: chest
+  - id: tpl-declutter-room
+    name: The Outgrown Hoard
+    taskGoal: Sort one room's clutter into keep, donate and bin bags
+    skillLine: housekeeping
+    cadence: once
+    tier: elite
+    icon: chest
+  - id: tpl-wash-car
+    name: Groom the Iron Steed
+    taskGoal: Wash the car outside and clear all rubbish from inside
+    skillLine: housekeeping
+    cadence: monthly
+    tier: standard
+    icon: chest
+  - id: tpl-garden
+    name: Tame the Wilds
+    taskGoal: Mow the lawn and water the plants
+    skillLine: housekeeping
+    cadence: weekly
+    tier: standard
+    icon: chest
+  - id: tpl-fix-something
+    name: Mend the Keep
+    taskGoal: Fix one broken thing that has waited more than a month
+    skillLine: housekeeping
+    cadence: once
+    tier: elite
+    icon: chest
+
+  # Scholar — The Study
+  - id: tpl-homework
+    name: The Apprentice's Lesson
+    taskGoal: Sit together and finish today's homework sheet
+    skillLine: scholar
+    cadence: weekdays
+    tier: standard
+    icon: book
+  - id: tpl-reading
+    name: Tales Before Lights Out
+    taskGoal: Read one chapter aloud together at bedtime
+    skillLine: scholar
+    cadence: daily
+    tier: standard
+    icon: book
+  - id: tpl-music-practice
+    name: Practice the Violin
+    taskGoal: Practise the instrument for ten minutes
+    skillLine: scholar
+    cadence: daily
+    tier: standard
+    icon: violin
+  - id: tpl-ready-for-school
+    name: Ready for School on Time
+    taskGoal: Dressed, breakfast eaten, teeth brushed, shoes on by 08:30
+    skillLine: scholar
+    cadence: weekdays
+    tier: standard
+    icon: bell
+  - id: tpl-school-notes
+    name: Dispatches from the Front
+    taskGoal: Read every school newsletter and note dates on the calendar
+    skillLine: scholar
+    cadence: weekly
+    tier: standard
+    icon: scroll
+  - id: tpl-adult-learning
+    name: The Elder Apprentice
+    taskGoal: Spend thirty minutes on your own course, book or language app
+    skillLine: scholar
+    cadence: daily
+    tier: standard
+    icon: book
+  - id: tpl-school-event
+    name: Stand in the Great Hall
+    taskGoal: Attend the school event and put the next one in the calendar
+    skillLine: scholar
+    cadence: once
+    tier: standard
+    icon: bell
+
+  # Ledger — The Counting House
+  - id: tpl-pay-bills
+    name: Settling the Accounts
+    taskGoal: Pay every bill in the folder and file the receipts
+    skillLine: ledger
+    cadence: monthly
+    tier: elite
+    icon: coins
+  - id: tpl-email-inbox
+    name: The Unopened Correspondence
+    taskGoal: Reply to every email that has waited longer than a day
+    skillLine: ledger
+    cadence: weekly
+    tier: standard
+    icon: scroll
+  - id: tpl-taxes
+    name: Slay the Tax Dragon
+    taskGoal: Gather income statements and receipts, lodge the yearly tax return
+    skillLine: ledger
+    cadence: once
+    tier: elite
+    icon: dragon
+  - id: tpl-budget-review
+    name: Audit of the Treasury
+    taskGoal: Review last month's spending against the budget and note overruns
+    skillLine: ledger
+    cadence: monthly
+    tier: standard
+    icon: coins
+  - id: tpl-cancel-subscription
+    name: Sever the Leech
+    taskGoal: Cancel one subscription nobody used last month
+    skillLine: ledger
+    cadence: once
+    tier: standard
+    icon: coins
+  - id: tpl-paperwork-filing
+    name: The Scroll Archive
+    taskGoal: File or shred every paper on the kitchen bench
+    skillLine: ledger
+    cadence: weekly
+    tier: standard
+    icon: scroll
+  - id: tpl-insurance-renewal
+    name: Renew the Wards
+    taskGoal: Compare two quotes before the insurance renews; switch or confirm
+    skillLine: ledger
+    cadence: once
+    tier: elite
+    icon: scroll
+  - id: tpl-difficult-call
+    name: Parley with the Bureaucracy
+    taskGoal: Make the phone call you have been avoiding; note the reference number
+    skillLine: ledger
+    cadence: once
+    tier: elite
+    icon: scroll
+
+  # Apothecary — The Infirmary
+  - id: tpl-own-medication
+    name: The Daily Draught
+    taskGoal: Take your medication with a glass of water
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: potion
+  - id: tpl-child-bedtime
+    name: The Sleep Ritual
+    taskGoal: "Bath, pyjamas, teeth, story, lights out by 19:30"
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: bedroom
+  - id: tpl-infant-care
+    name: Tending the Youngest
+    taskGoal: Feed the baby and change the nappy
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: cradle
+  - id: tpl-elder-medication
+    name: The Evening Draught
+    taskGoal: Give the evening tablets with a glass of water
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: potion
+  - id: tpl-prescription
+    name: Restocking the Apothecary
+    taskGoal: Order the repeat prescription and book collection at the pharmacy
+    skillLine: apothecary
+    cadence: monthly
+    tier: standard
+    icon: mortar
+  - id: tpl-book-checkup
+    name: Summon the Healer
+    taskGoal: Book the overdue doctor or dentist appointment and put it in the calendar
+    skillLine: apothecary
+    cadence: once
+    tier: elite
+    icon: mortar
+  - id: tpl-walk-outside
+    name: Patrol the Borders
+    taskGoal: Take a twenty minute walk outside in daylight
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: chest
+  - id: tpl-early-night
+    name: Retreat at Dusk
+    taskGoal: "In bed with screens off by 22:30"
+    skillLine: apothecary
+    cadence: daily
+    tier: standard
+    icon: bedroom

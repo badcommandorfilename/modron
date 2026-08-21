@@ -47,6 +47,16 @@ public sealed record LootItem(
     SkillLineId? Guild,
     string Flavour);
 
+/// <summary>A common household task for the guided quest path. See 9.7a.</summary>
+public sealed record QuestTemplate(
+    string Id,
+    string Name,
+    string TaskGoal,
+    SkillLineId SkillLine,
+    string Cadence,
+    string Tier,
+    string Icon);
+
 /// <summary>Parses content/achievements.yaml and content/loot.yaml fetched from the server.</summary>
 public static class ContentYaml
 {
@@ -77,6 +87,36 @@ public static class ContentYaml
         }
 
         return [.. file.Loot.Select(ToLootItem)];
+    }
+
+    public static ImmutableArray<QuestTemplate> ParseTemplates(string yaml)
+    {
+        var file = Yaml.Deserialize<TemplatesFile>(yaml);
+
+        if (file?.Templates is null || file.Templates.Count == 0)
+        {
+            throw new InvalidOperationException("quest-templates.yaml holds no templates.");
+        }
+
+        return [.. file.Templates.Select(ToTemplate)];
+    }
+
+    private static QuestTemplate ToTemplate(TemplateEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Name)
+            || string.IsNullOrWhiteSpace(entry.TaskGoal) || string.IsNullOrWhiteSpace(entry.SkillLine))
+        {
+            throw new InvalidOperationException($"Template '{entry.Id ?? entry.Name}' is missing a required field.");
+        }
+
+        return new QuestTemplate(
+            entry.Id,
+            entry.Name,
+            entry.TaskGoal,
+            new SkillLineId(entry.SkillLine),
+            entry.Cadence ?? "once",
+            entry.Tier ?? "standard",
+            entry.Icon ?? "chest");
     }
 
     private static AchievementDefinition ToAchievement(AchievementEntry entry)
@@ -168,6 +208,22 @@ public static class ContentYaml
     private sealed class LootFile
     {
         public List<LootEntry>? Loot { get; set; }
+    }
+
+    private sealed class TemplatesFile
+    {
+        public List<TemplateEntry>? Templates { get; set; }
+    }
+
+    private sealed class TemplateEntry
+    {
+        public string? Id { get; set; }
+        public string? Name { get; set; }
+        public string? TaskGoal { get; set; }
+        public string? SkillLine { get; set; }
+        public string? Cadence { get; set; }
+        public string? Tier { get; set; }
+        public string? Icon { get; set; }
     }
 
     private sealed class LootEntry

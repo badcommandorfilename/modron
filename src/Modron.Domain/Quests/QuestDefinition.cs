@@ -9,7 +9,7 @@ namespace Modron.Domain.Quests;
 public record QuestDefinition(
     QuestDefinitionId Id,
     string Name,
-    string FirstStep,
+    string TaskGoal,
     CharacterId? AssignedTo,
     SkillLineId SkillLine,
     QuestCadence Cadence,
@@ -18,7 +18,8 @@ public record QuestDefinition(
     int TokenReward,
     SkillLineId? CareCreditTo,
     string? IconKey,
-    TimeOnly? BonusUntil = null)
+    TimeOnly? BonusUntil = null,
+    bool IsRetired = false)
 {
     public bool IsPickup => AssignedTo is null;
 }

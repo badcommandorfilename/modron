@@ -23,7 +23,7 @@ unlocks:
     kind: cosmetic
     standing: neutral
     cost: 2
-    description: Stars shown on the child board. Small, immediate, and it works.
+    description: Stars shown on the character sheet. Small, immediate, and it works.
 
   - id: scholar-quiet-corner
     name: A Quiet Corner

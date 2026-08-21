@@ -9,7 +9,7 @@ quests:
   # Bren, the party leader.
   - id: quest-lunchboxes
     name: Marching Rations
-    firstStep: Open the fridge and put four things on the bench
+    taskGoal: "Pack each lunchbox: sandwich, fruit, snack, filled water bottle"
     assignTo: leader
     skillLine: provisioning
     cadence: daily
@@ -22,7 +22,7 @@ quests:
 
   - id: quest-evening-meal
     name: Supper for the Company
-    firstStep: Choose the meal and take the meat out
+    taskGoal: Decide tonight's dinner, defrost and prep ingredients, cook and serve
     assignTo: leader
     skillLine: cooking
     cadence: daily
@@ -34,7 +34,7 @@ quests:
 
   - id: quest-dishes
     name: Scouring the Cauldrons
-    firstStep: Fill the sink with hot water
+    taskGoal: Wash, dry and put away all dishes; wipe down the sink
     assignTo: leader
     skillLine: housekeeping
     cadence: daily
@@ -45,7 +45,7 @@ quests:
 
   - id: quest-medication-bren
     name: The Daily Draught
-    firstStep: Look at the pill box
+    taskGoal: Take your medication with a glass of water
     assignTo: leader
     skillLine: apothecary
     cadence: daily
@@ -57,7 +57,7 @@ quests:
 
   - id: quest-homework
     name: The Apprentice's Lesson
-    firstStep: Sit down at the table with her and open the book
+    taskGoal: Sit with her and finish today's homework sheet together
     assignTo: leader
     skillLine: scholar
     cadence: daily
@@ -70,7 +70,7 @@ quests:
 
   - id: quest-groceries
     name: Provisioning the Expedition
-    firstStep: Look at the standing list
+    taskGoal: Buy everything on the standing grocery list
     assignTo: leader
     skillLine: provisioning
     cadence: weekly
@@ -82,7 +82,7 @@ quests:
 
   - id: quest-nappies-formula
     name: Supplies for the Youngest
-    firstStep: Count what is left
+    taskGoal: Check remaining nappies, formula, zinc cream; buy whatever is low
     assignTo: leader
     skillLine: provisioning
     cadence: weekly
@@ -94,7 +94,7 @@ quests:
 
   - id: quest-waiting-email
     name: The Unopened Correspondence
-    firstStep: Open the inbox and read one message
+    taskGoal: Reply to every email that has waited longer than a day
     assignTo: leader
     skillLine: ledger
     cadence: weekly
@@ -106,7 +106,7 @@ quests:
 
   - id: quest-bills
     name: Settling the Accounts
-    firstStep: Open the folder
+    taskGoal: Pay every bill in the folder and file the receipts
     assignTo: leader
     skillLine: ledger
     cadence: monthly
@@ -118,7 +118,7 @@ quests:
 
   - id: quest-prescription
     name: Restocking the Apothecary
-    firstStep: Check how many days remain
+    taskGoal: Order the repeat prescription and book collection at the pharmacy
     assignTo: leader
     skillLine: apothecary
     cadence: monthly
@@ -131,7 +131,7 @@ quests:
   # The daughter, six years old, child life stage. Short names, one picture.
   - id: quest-violin
     name: Practice the Violin
-    firstStep: Take the violin out of the case
+    taskGoal: Practise violin for ten minutes
     assignTo: child
     skillLine: scholar
     cadence: daily
@@ -142,7 +142,7 @@ quests:
 
   - id: quest-tidy-room
     name: Tidy Your Room
-    firstStep: Put five things away
+    taskGoal: Toys in the box, clothes in the basket, books on the shelf
     assignTo: child
     skillLine: housekeeping
     cadence: daily
@@ -153,7 +153,7 @@ quests:
 
   - id: quest-pack-schoolbag
     name: Pack the Schoolbag
-    firstStep: Put the homework folder in first
+    taskGoal: Homework folder, reading book, hat and water bottle in the bag
     assignTo: child
     skillLine: provisioning
     cadence: daily
@@ -166,7 +166,7 @@ quests:
 
   - id: quest-ready-for-school
     name: Ready for School on Time
-    firstStep: Shoes on before the clock says half past
+    taskGoal: Dressed, breakfast eaten, teeth brushed, shoes on by 08:30
     assignTo: child
     skillLine: scholar
     cadence: daily
@@ -180,7 +180,7 @@ quests:
   # The son, six months old, infant life stage. Another character always acts.
   - id: quest-feed-and-change
     name: Tending the Youngest
-    firstStep: Take him to the changing station
+    taskGoal: Feed Tam and change his nappy
     assignTo: infant
     skillLine: apothecary
     cadence: daily
@@ -193,7 +193,7 @@ quests:
   # The father, seventy, elder life stage.
   - id: quest-medication-father
     name: The Evening Draught
-    firstStep: Look at the pill box
+    taskGoal: Give Aldric his evening tablets with a glass of water
     assignTo: elder
     skillLine: apothecary
     cadence: daily
@@ -206,7 +206,7 @@ quests:
   # clearing your own board earns the Above and Beyond bonus. See 6.9.
   - id: quest-taxes
     name: Slay the Tax Dragon
-    firstStep: Open the folder and find last year's return
+    taskGoal: Gather income statements and receipts, lodge the yearly tax return
     assignTo: anyone
     skillLine: ledger
     cadence: once
@@ -217,7 +217,7 @@ quests:
 
   - id: quest-birthday-present
     name: The Birthday Offering
-    firstStep: Write down three ideas
+    taskGoal: Choose, buy and wrap the birthday present
     assignTo: anyone
     skillLine: provisioning
     cadence: once
@@ -228,7 +228,7 @@ quests:
 
   - id: quest-clean-oven
     name: Purge the Blackened Depths
-    firstStep: Take everything out of the oven
+    taskGoal: Remove racks, apply oven cleaner, wait, scrub and wipe clean
     assignTo: anyone
     skillLine: housekeeping
     cadence: once
@@ -239,7 +239,7 @@ quests:
 
   - id: quest-outgrown-clothes
     name: The Outgrown Hoard
-    firstStep: Empty one drawer onto the bed
+    taskGoal: Sort outgrown clothes into keep, donate and bin bags
     assignTo: anyone
     skillLine: housekeeping
     cadence: once

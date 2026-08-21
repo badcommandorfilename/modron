@@ -40,9 +40,9 @@ public sealed record CompletionResult(
     int ClassPointsAvailable);
 
 /// <summary>Display settings for one character. Never changes a reward rule. See 9.8.</summary>
-public sealed record CharacterSettings(bool? SimpleBoard, string Theme)
+public sealed record CharacterSettings(string Theme)
 {
-    public static CharacterSettings Default { get; } = new(null, "light");
+    public static CharacterSettings Default { get; } = new("light");
 }
 
 /// <summary>Proof that a consumable was spent, for the household to honour.</summary>
@@ -70,6 +70,17 @@ public sealed record UnlockView(
 
 public sealed record ReminderEntry(QuestDefinition Quest, string CharacterName, bool IsLate);
 
+public enum TrackerUrgency
+{
+    WindowPassed,
+    ExpiringSoon,
+    WindowOpen,
+    Anytime
+}
+
+/// <summary>One open quest on the roster tracker, ordered by urgency. See 9.1.</summary>
+public sealed record TrackerEntry(QuestDefinition Quest, TimeSpan? Remaining, TrackerUrgency Urgency);
+
 /// <summary>
 /// The in-memory party, seeded with the household from docs/CUSTOMER.md.
 /// Holds the state that the API and Firestore will hold later.
@@ -96,10 +107,12 @@ public sealed class PartyState
     public PartyState(
         IEnumerable<AchievementDefinition>? achievementCatalogue = null,
         IEnumerable<LootItem>? lootCatalogue = null,
+        IEnumerable<QuestTemplate>? templateCatalogue = null,
         Random? random = null)
     {
         achievements.AddRange(achievementCatalogue ?? []);
         lootTable = [.. lootCatalogue ?? []];
+        Templates = [.. templateCatalogue ?? []];
         this.random = random ?? Random.Shared;
 
         var bren = Character.Create("Bren", CharacterClassCatalogue.Shepherd, LifeStage.Adult, PartyRole.Leader, SkillLineCatalogue.SeedIds);
@@ -114,6 +127,25 @@ public sealed class PartyState
     }
 
     public event Action? Changed;
+
+    public ImmutableArray<QuestTemplate> Templates { get; }
+
+    /// <summary>A prefilled starting point for the guided quest form. See 9.7a.</summary>
+    public QuestTemplate? Draft { get; private set; }
+
+    public void StartDraft(QuestTemplate template)
+    {
+        Draft = template;
+        Changed?.Invoke();
+    }
+
+    public QuestTemplate? TakeDraft()
+    {
+        var draft = Draft;
+        Draft = null;
+
+        return draft;
+    }
 
     public CharacterId LeaderId { get; }
 
@@ -152,13 +184,13 @@ public sealed class PartyState
     }
 
     /// <summary>The board for a day. Observing applies the miss rule; see CUS-08.
-    /// A completed Once quest has retired and does not appear.</summary>
+    /// A completed Once quest has retired and does not appear; nor does an archived one.</summary>
     public IReadOnlyList<BoardEntry> BoardFor(CharacterId id)
     {
         var day = Today;
 
         return quests
-            .Where(quest => quest.AssignedTo == id && quest.Cadence.IsActiveOn(day))
+            .Where(quest => !quest.IsRetired && quest.AssignedTo == id && quest.Cadence.IsActiveOn(day))
             .Select(quest => EntryFor(quest, day))
             .Where(entry => !(entry.Quest.Cadence.Kind == CadenceKind.Once && entry.CompletedThisPeriod))
             .ToList();
@@ -170,7 +202,7 @@ public sealed class PartyState
         var day = Today;
 
         return quests
-            .Where(quest => quest.IsPickup && quest.Cadence.IsActiveOn(day))
+            .Where(quest => !quest.IsRetired && quest.IsPickup && quest.Cadence.IsActiveOn(day))
             .Select(quest => EntryFor(quest, day))
             .Where(entry => !entry.CompletedThisPeriod)
             .ToList();
@@ -179,7 +211,8 @@ public sealed class PartyState
     /// <summary>Retired Once quests for the character plus the shared board. See 6.3.</summary>
     public IReadOnlyList<QuestDefinition> RetiredOnceQuests(CharacterId id) =>
         [.. quests.Where(quest =>
-            quest.Cadence.Kind == CadenceKind.Once
+            !quest.IsRetired
+            && quest.Cadence.Kind == CadenceKind.Once
             && (quest.AssignedTo == id || quest.IsPickup)
             && StreakOf(quest.Id).IsCompletedFor(quest.Cadence.PeriodFor(Today)))];
 
@@ -190,9 +223,87 @@ public sealed class PartyState
         Changed?.Invoke();
     }
 
+    // ------------------------------------------------------------------
+    // Quest management, the leader's console. See GAME_DESIGN.md 9.7a.
+    // ------------------------------------------------------------------
+
+    /// <summary>Every definition, live and dormant, for the management screen.</summary>
+    public IReadOnlyList<QuestDefinition> AllQuests => quests;
+
+    /// <summary>A quest switched off creates no new instance and keeps its history. See GD-36.</summary>
+    public void SetQuestActive(QuestDefinitionId questId, bool active)
+    {
+        ReplaceQuest(quests.First(quest => quest.Id == questId) with { IsRetired = !active });
+        Changed?.Invoke();
+    }
+
+    public void UpdateRewards(QuestDefinitionId questId, int experience, int reputation, int tokens)
+    {
+        if (experience <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(experience), experience, "A quest must grant experience.");
+        }
+
+        ReplaceQuest(quests.First(quest => quest.Id == questId) with
+        {
+            ExperienceReward = experience,
+            ReputationReward = reputation,
+            TokenReward = tokens
+        });
+        Changed?.Invoke();
+    }
+
+    /// <summary>Hands the quest to another character's board. Changes no reward. See GD-37.</summary>
+    public void Delegate(QuestDefinitionId questId, CharacterId to)
+    {
+        var target = CharacterById(to);
+
+        if (!target.CanAct)
+        {
+            throw new InvalidOperationException($"'{target.Name}' cannot act and cannot take on work.");
+        }
+
+        ReplaceQuest(quests.First(quest => quest.Id == questId) with { AssignedTo = to });
+        Changed?.Invoke();
+    }
+
+    private void ReplaceQuest(QuestDefinition updated)
+    {
+        var index = quests.FindIndex(quest => quest.Id == updated.Id);
+        quests[index] = updated;
+    }
+
     /// <summary>True when every quest on the character's own board is complete today.</summary>
     public bool OwnBoardClear(CharacterId id) =>
         BoardFor(id).All(entry => entry.CompletedThisPeriod);
+
+    /// <summary>Open quests for the roster tracker, most urgent first. See GAME_DESIGN.md 9.1.</summary>
+    public IReadOnlyList<TrackerEntry> TrackerFor(CharacterId id) =>
+        [.. BoardFor(id)
+            .Where(entry => !entry.CompletedThisPeriod)
+            .Select(entry => ToTrackerEntry(entry.Quest))
+            .OrderBy(entry => entry.Remaining ?? TimeSpan.MaxValue)];
+
+    /// <summary>Open pick-up quests for the tracker's optional section.</summary>
+    public IReadOnlyList<TrackerEntry> PickupTracker() =>
+        [.. PickupBoard().Select(entry => ToTrackerEntry(entry.Quest))];
+
+    private TrackerEntry ToTrackerEntry(QuestDefinition quest)
+    {
+        TimeSpan? remaining = quest.BonusUntil is { } bonusUntil
+            ? Today.ToDateTime(bonusUntil) - DateTime.Now
+            : null;
+
+        var urgency = remaining switch
+        {
+            null => TrackerUrgency.Anytime,
+            { } passed when passed <= TimeSpan.Zero => TrackerUrgency.WindowPassed,
+            { } soon when soon <= TimeSpan.FromHours(2) => TrackerUrgency.ExpiringSoon,
+            _ => TrackerUrgency.WindowOpen
+        };
+
+        return new TrackerEntry(quest, remaining, urgency);
+    }
 
     private BoardEntry EntryFor(QuestDefinition quest, DateOnly day)
     {
@@ -352,17 +463,8 @@ public sealed class PartyState
     public CharacterSettings SettingsFor(CharacterId id) =>
         characterSettings.GetValueOrDefault(id, CharacterSettings.Default);
 
-    public bool UsesSimpleBoard(Character character) =>
-        SettingsFor(character.Id).SimpleBoard ?? character.UsesSimpleBoard;
-
     public string ThemeClass =>
         Selected is { } selected && SettingsFor(selected.Id).Theme == "dark" ? "theme-dark" : "";
-
-    public void SetSimpleBoard(CharacterId id, bool? simpleBoard)
-    {
-        characterSettings[id] = SettingsFor(id) with { SimpleBoard = simpleBoard };
-        Changed?.Invoke();
-    }
 
     public void SetTheme(CharacterId id, string theme)
     {
@@ -376,7 +478,7 @@ public sealed class PartyState
 
     public QuestDefinition CreateQuest(
         string name,
-        string firstStep,
+        string taskGoal,
         CharacterId? assignedTo,
         SkillLineId skillLine,
         QuestCadence cadence,
@@ -395,7 +497,7 @@ public sealed class PartyState
         }
 
         var definition = new QuestDefinition(
-            QuestDefinitionId.New(), name.Trim(), firstStep.Trim(), assignedTo, skillLine,
+            QuestDefinitionId.New(), name.Trim(), taskGoal.Trim(), assignedTo, skillLine,
             cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
         quests.Add(definition);
         Changed?.Invoke();
@@ -609,8 +711,9 @@ public sealed class PartyState
 
         foreach (var quest in quests)
         {
-            // Pick-ups are optional heroics and Once quests have no period; neither is ever "due".
+            // Pick-ups are optional heroics, Once quests have no period, archived quests are dormant.
             if (quest.AssignedTo is not { } owner
+                || quest.IsRetired
                 || quest.Cadence.Kind == CadenceKind.Once
                 || !quest.Cadence.IsActiveOn(day))
             {
@@ -687,7 +790,7 @@ public sealed class PartyState
         var now = DateTime.Now;
 
         return [.. quests
-            .Where(quest => quest.BonusUntil is not null && quest.AssignedTo is not null && quest.Cadence.IsActiveOn(day))
+            .Where(quest => !quest.IsRetired && quest.BonusUntil is not null && quest.AssignedTo is not null && quest.Cadence.IsActiveOn(day))
             .Where(quest => !StreakOf(quest.Id).IsCompletedFor(quest.Cadence.PeriodFor(day)))
             .Select(quest => (
                 quest,
@@ -715,59 +818,59 @@ public sealed class PartyState
             questKeys[definition.Id] = key;
         }
 
-        Add("quest-lunchboxes", Quest("Marching Rations", "Open the fridge and put four things on the bench", leader,
+        Add("quest-lunchboxes", Quest("Marching Rations", "Pack each lunchbox: sandwich, fruit, snack, filled water bottle", leader,
             SkillLineCatalogue.Provisioning, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
             50, 25, 1, null, "lunchbox", new TimeOnly(8, 30)));
-        Add("quest-evening-meal", Quest("Supper for the Company", "Choose the meal and prepare the food", leader,
+        Add("quest-evening-meal", Quest("Supper for the Company", "Decide tonight's dinner, defrost and prep ingredients, cook and serve", leader,
             SkillLineCatalogue.Cooking, QuestCadence.EveryDay(), 60, 25, 2, null, "cooking-pot", new TimeOnly(19, 30)));
-        Add("quest-dishes", Quest("Scouring the Cauldrons", "Fill the sink with hot water", leader,
+        Add("quest-dishes", Quest("Scouring the Cauldrons", "Wash, dry and put away all dishes; wipe down the sink", leader,
             SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "dishes"));
-        Add("quest-medication-bren", Quest("The Daily Draught", "Look at the pill box", leader,
+        Add("quest-medication-bren", Quest("The Daily Draught", "Take your medication with a glass of water", leader,
             SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(21, 0)));
-        Add("quest-homework", Quest("The Apprentice's Lesson", "Sit down at the table with her and open the book", leader,
+        Add("quest-homework", Quest("The Apprentice's Lesson", "Sit with her and finish today's homework sheet together", leader,
             SkillLineCatalogue.Scholar, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
             50, 25, 1, SkillLineCatalogue.Scholar, "book"));
-        Add("quest-groceries", Quest("Provisioning the Expedition", "Look at the standing list", leader,
+        Add("quest-groceries", Quest("Provisioning the Expedition", "Buy everything on the standing grocery list", leader,
             SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 120, 90, 3, null, "basket"));
-        Add("quest-nappies-formula", Quest("Supplies for the Youngest", "Count what is left", leader,
+        Add("quest-nappies-formula", Quest("Supplies for the Youngest", "Check remaining nappies, formula, zinc cream; buy whatever is low", leader,
             SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 80, 60, 2, null, "bottle"));
-        Add("quest-waiting-email", Quest("The Unopened Correspondence", "Open the inbox and read one message", leader,
+        Add("quest-waiting-email", Quest("The Unopened Correspondence", "Reply to every email that has waited longer than a day", leader,
             SkillLineCatalogue.Ledger, QuestCadence.EveryWeek(DayOfWeek.Monday), 100, 90, 3, null, "scroll"));
-        Add("quest-bills", Quest("Settling the Accounts", "Open the folder", leader,
+        Add("quest-bills", Quest("Settling the Accounts", "Pay every bill in the folder and file the receipts", leader,
             SkillLineCatalogue.Ledger, QuestCadence.EveryMonth(1), 200, 180, 5, null, "coins"));
-        Add("quest-prescription", Quest("Restocking the Apothecary", "Check how many days remain", leader,
+        Add("quest-prescription", Quest("Restocking the Apothecary", "Order the repeat prescription and book collection at the pharmacy", leader,
             SkillLineCatalogue.Apothecary, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"));
-        Add("quest-violin", Quest("Practice the Violin", "Take the violin out of the case", child,
+        Add("quest-violin", Quest("Practice the Violin", "Practise violin for ten minutes", child,
             SkillLineCatalogue.Scholar, QuestCadence.EveryDay(), 50, 25, 1, null, "violin"));
-        Add("quest-tidy-room", Quest("Tidy Your Room", "Put five things away", child,
+        Add("quest-tidy-room", Quest("Tidy Your Room", "Toys in the box, clothes in the basket, books on the shelf", child,
             SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "bedroom"));
-        Add("quest-pack-schoolbag", Quest("Pack the Schoolbag", "Put the homework folder in first", child,
+        Add("quest-pack-schoolbag", Quest("Pack the Schoolbag", "Homework folder, reading book, hat and water bottle in the bag", child,
             SkillLineCatalogue.Provisioning,
             QuestCadence.OnDays(DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday),
             40, 25, 1, null, "backpack", new TimeOnly(19, 30)));
-        Add("quest-ready-for-school", Quest("Ready for School on Time", "Shoes on before the clock says half past", child,
+        Add("quest-ready-for-school", Quest("Ready for School on Time", "Dressed, breakfast eaten, teeth brushed, shoes on by 08:30", child,
             SkillLineCatalogue.Scholar,
             QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
             40, 25, 1, null, "bell", new TimeOnly(8, 30)));
-        Add("quest-feed-and-change", Quest("Tending the Youngest", "Take him to the changing station", infant,
+        Add("quest-feed-and-change", Quest("Tending the Youngest", "Feed Tam and change his nappy", infant,
             SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Apothecary, "cradle"));
-        Add("quest-medication-father", Quest("The Evening Draught", "Look at the pill box", elder,
+        Add("quest-medication-father", Quest("The Evening Draught", "Give Aldric his evening tablets with a glass of water", elder,
             SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(20, 0)));
 
         // Pick-up quests: anyone may take them. See GAME_DESIGN.md 6.9.
-        Add("quest-taxes", Quest("Slay the Tax Dragon", "Open the folder and find last year's return", null,
+        Add("quest-taxes", Quest("Slay the Tax Dragon", "Gather income statements and receipts, lodge the yearly tax return", null,
             SkillLineCatalogue.Ledger, QuestCadence.Once(), 300, 200, 6, null, "dragon"));
-        Add("quest-birthday-present", Quest("The Birthday Offering", "Write down three ideas", null,
+        Add("quest-birthday-present", Quest("The Birthday Offering", "Choose, buy and wrap the birthday present", null,
             SkillLineCatalogue.Provisioning, QuestCadence.Once(), 150, 100, 3, null, "gift"));
-        Add("quest-clean-oven", Quest("Purge the Blackened Depths", "Take everything out of the oven", null,
+        Add("quest-clean-oven", Quest("Purge the Blackened Depths", "Remove racks, apply oven cleaner, wait, scrub and wipe clean", null,
             SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 200, 150, 4, null, "flame"));
-        Add("quest-outgrown-clothes", Quest("The Outgrown Hoard", "Empty one drawer onto the bed", null,
+        Add("quest-outgrown-clothes", Quest("The Outgrown Hoard", "Sort outgrown clothes into keep, donate and bin bags", null,
             SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 150, 100, 3, null, "chest"));
     }
 
     private static QuestDefinition Quest(
         string name,
-        string firstStep,
+        string taskGoal,
         CharacterId? assignedTo,
         SkillLineId skillLine,
         QuestCadence cadence,
@@ -777,5 +880,5 @@ public sealed class PartyState
         SkillLineId? careCreditTo,
         string iconKey,
         TimeOnly? bonusUntil = null) =>
-        new(QuestDefinitionId.New(), name, firstStep, assignedTo, skillLine, cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
+        new(QuestDefinitionId.New(), name, taskGoal, assignedTo, skillLine, cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
 }

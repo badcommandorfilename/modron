@@ -1,0 +1,193 @@
+@page "/quests/manage"
+@implements IDisposable
+@inject PartyState Party
+@inject NavigationManager Navigation
+
+<PageTitle>Modron — Quest Management</PageTitle>
+
+<h1>Quest Management</h1>
+
+@if (Party.Selected is not { Role: PartyRole.Leader })
+{
+    <div class="alert alert-info">
+        The household setup belongs to the party leader.
+        Select <strong>@Party.Leader.Name</strong> on the roster to manage quests.
+    </div>
+}
+else
+{
+    <p class="text-muted">The household setup: switch quests on and off, tune rewards, and add work from the template library.</p>
+
+    @if (message is not null)
+    {
+        <div class="alert alert-success py-2">@message</div>
+    }
+
+    <h4>Current quests</h4>
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Quest</th>
+                <th>Assigned</th>
+                <th>Cadence</th>
+                <th>Rewards</th>
+                <th>Active</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var quest in Party.AllQuests)
+            {
+                var editing = editingId == quest.Id;
+                <tr class="@(quest.IsRetired ? "quest-inactive" : "")">
+                    <td style="font-size: 1.3rem;">@GameContent.QuestIcon(quest.IconKey)</td>
+                    <td>
+                        <strong>@quest.Name</strong>
+                        <div class="small text-muted">@quest.TaskGoal</div>
+                    </td>
+                    <td>@(quest.AssignedTo is { } owner ? Party.CharacterById(owner).Name : "Anyone")</td>
+                    <td class="small">@CadenceLabel(quest.Cadence)</td>
+                    <td class="small">
+                        @if (editing)
+                        {
+                            <div class="d-flex gap-1 align-items-center flex-wrap">
+                                <select class="form-select form-select-sm" style="width: 8rem;" @onchange="e => ApplyTier(quest.Id, (string)e.Value!)">
+                                    <option value="">Tier…</option>
+                                    <option value="standard">Standard</option>
+                                    <option value="elite">Elite</option>
+                                </select>
+                                <input type="number" min="1" class="form-control form-control-sm" style="width: 5rem;" title="Experience" @bind="editXp" />
+                                <input type="number" min="0" class="form-control form-control-sm" style="width: 5rem;" title="Reputation" @bind="editRep" />
+                                <input type="number" min="0" class="form-control form-control-sm" style="width: 4.5rem;" title="Tokens" @bind="editTokens" />
+                                <button class="btn btn-primary btn-sm" @onclick="() => SaveRewards(quest.Id)">Save</button>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => editingId = null">Cancel</button>
+                            </div>
+                        }
+                        else
+                        {
+                            @quest.ExperienceReward <text> xp · </text> @quest.ReputationReward <text> rep · </text> @quest.TokenReward <text> t</text>
+                        }
+                    </td>
+                    <td>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   title="@(quest.IsRetired ? "Switch on to return it to its board" : "Switch off to retire it; history is kept")"
+                                   checked="@(!quest.IsRetired)"
+                                   @onchange="e => SetActive(quest.Id, (bool)e.Value!)" />
+                        </div>
+                    </td>
+                    <td class="text-nowrap">
+                        @if (!editing)
+                        {
+                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => BeginEdit(quest)">Edit rewards</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="mt-4">Template library</h4>
+    <p class="text-muted small">
+        @Party.Templates.Length common household tasks, each with a plain task goal.
+        Picking one opens the guided path with everything prefilled — you only confirm and assign.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <select class="form-select" style="max-width: 16rem;" @bind="templateGuildFilter">
+            <option value="">All guilds</option>
+            @foreach (var track in GameContent.Tracks)
+            {
+                <option value="@track.SkillLine.Value">@track.Icon @track.TrackName</option>
+            }
+        </select>
+    </div>
+    <div class="row">
+        @foreach (var template in FilteredTemplates())
+        {
+            var track = GameContent.TrackFor(template.SkillLine);
+            <div class="col-md-6 col-xl-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body py-2">
+                        <h6 class="card-title mb-1">@GameContent.QuestIcon(template.Icon) @template.Name</h6>
+                        <div class="small mb-1">@template.TaskGoal</div>
+                        <div class="small text-muted mb-2">
+                            @track.Icon @track.TrackName · @template.Cadence ·
+                            <span class="@(template.Tier == "elite" ? "rarity-epic" : "")">@template.Tier</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm" @onclick="() => UseTemplate(template)">Use this template</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private QuestDefinitionId? editingId;
+    private int editXp;
+    private int editRep;
+    private int editTokens;
+    private string? message;
+    private string templateGuildFilter = "";
+
+    private IEnumerable<QuestTemplate> FilteredTemplates() =>
+        Party.Templates.Where(template =>
+            templateGuildFilter == "" || template.SkillLine == new SkillLineId(templateGuildFilter));
+
+    private void BeginEdit(QuestDefinition quest)
+    {
+        editingId = quest.Id;
+        editXp = quest.ExperienceReward;
+        editRep = quest.ReputationReward;
+        editTokens = quest.TokenReward;
+        message = null;
+    }
+
+    private void ApplyTier(QuestDefinitionId id, string tier)
+    {
+        // The two tiers from GAME_DESIGN.md 9.7; custom numbers stay editable.
+        if (tier == "standard")
+        {
+            (editXp, editRep, editTokens) = (50, 25, 1);
+        }
+        else if (tier == "elite")
+        {
+            (editXp, editRep, editTokens) = (120, 80, 3);
+        }
+    }
+
+    private void SaveRewards(QuestDefinitionId id)
+    {
+        Party.UpdateRewards(id, editXp, editRep, editTokens);
+        editingId = null;
+        message = "Rewards updated.";
+    }
+
+    private void SetActive(QuestDefinitionId id, bool active)
+    {
+        Party.SetQuestActive(id, active);
+        message = active ? "Quest switched on and back on its board." : "Quest switched off. History is kept; no new instances appear.";
+    }
+
+    private void UseTemplate(QuestTemplate template)
+    {
+        Party.StartDraft(template);
+        Navigation.NavigateTo("quests/new");
+    }
+
+    protected override void OnInitialized() => Party.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Party.Changed -= OnChanged;
+
+    private static string CadenceLabel(QuestCadence cadence) => cadence.Kind switch
+    {
+        CadenceKind.Daily when cadence.ActiveDays.IsEmpty => "Daily",
+        CadenceKind.Daily => "Daily, " + string.Join(", ", cadence.ActiveDays.OrderBy(d => d).Select(d => d.ToString()[..3])),
+        CadenceKind.Weekly => $"Weekly, {cadence.DueDayOfWeek}",
+        CadenceKind.Monthly => $"Monthly, day {cadence.DueDayOfMonth}",
+        _ => "Once"
+    };
+}

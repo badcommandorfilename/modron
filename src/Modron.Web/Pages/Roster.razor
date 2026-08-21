@@ -6,60 +6,61 @@
 <PageTitle>Modron — Party Roster</PageTitle>
 
 <h1>The Party</h1>
-<p class="text-muted">Pick a character to see their quest board. Nothing else happens until you do.</p>
-
-@{
-    var bonusWindows = Party.BonusWindowsToday();
-}
-@if (bonusWindows.Count > 0)
-{
-    <div class="card mb-4 border-warning">
-        <div class="card-body py-2">
-            <strong>⭐ Bonus windows open now</strong>
-            <div class="small text-muted">Done early is a token richer. Better now than later!</div>
-            <ul class="list-unstyled mb-0 mt-1">
-                @foreach (var (quest, characterName, remaining) in bonusWindows)
-                {
-                    <li class="small">
-                        @GameContent.QuestIcon(quest.IconKey) <strong>@quest.Name</strong> — @characterName ·
-                        <span class="@(remaining < TimeSpan.FromHours(2) ? "rarity-unique" : "")">bonus expires in @Format(remaining)</span>
-                        <span class="text-muted">(until @quest.BonusUntil!.Value.ToString("HH:mm"))</span>
-                    </li>
-                }
-            </ul>
-        </div>
-    </div>
-}
+<p class="text-muted">The whole day in one glance. Pick a character to open their board.</p>
 
 <div class="row">
     @foreach (var character in Party.Characters)
     {
         var archetype = Party.ArchetypeOf(character.Class);
-        var open = Party.OpenQuestCount(character.Id);
+        var tracker = Party.TrackerFor(character.Id);
         var levelFloor = CharacterCurve.TotalExperienceForLevel(character.Level);
         var levelCeiling = CharacterCurve.TotalExperienceForLevel(character.Level + 1);
         var percent = (int)(100.0 * (character.Experience - levelFloor) / (levelCeiling - levelFloor));
 
-        <div class="col-sm-6 col-lg-3 mb-4">
+        <div class="col-md-6 col-xl-3 mb-4">
             <div class="card h-100 roster-card" role="button" @onclick="() => Select(character.Id)">
                 <div class="card-body">
-                    <h5 class="card-title">@character.Name</h5>
-                    <p class="mb-1">@archetype.Name <span class="text-muted">· @character.LifeStage</span></p>
-                    <p class="mb-1"><strong>Level @character.Level</strong> <span class="text-muted">(@character.Experience xp)</span></p>
-                    <div class="progress mb-2" style="height: 8px;" title="@(character.Experience - levelFloor) / @(levelCeiling - levelFloor) to level @(character.Level + 1)">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title mb-0">@character.Name</h5>
+                            <div class="small text-muted">@archetype.Name · @character.LifeStage</div>
+                        </div>
+                        <span class="badge bg-secondary">Lv @character.Level</span>
+                    </div>
+                    <div class="progress my-2" style="height: 7px;" title="@(character.Experience - levelFloor) / @(levelCeiling - levelFloor) to level @(character.Level + 1)">
                         <div class="progress-bar bg-success" style="width: @(percent)%"></div>
                     </div>
-                    @if (open > 0)
+
+                    @if (tracker.Count == 0)
                     {
-                        <span class="badge bg-warning text-dark">@open open quest@(open == 1 ? "" : "s") today</span>
+                        <div class="tracker-clear">🌟 All done today</div>
                     }
                     else
                     {
-                        <span class="badge bg-success">All done today</span>
+                        <div class="quest-tracker">
+                            <div class="tracker-heading">Today — @tracker.Count open</div>
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var entry in tracker.Take(6))
+                                {
+                                    <li class="tracker-line">
+                                        <span class="tracker-name">@GameContent.QuestIcon(entry.Quest.IconKey) @entry.Quest.Name</span>
+                                        @if (TimeChip(entry) is { } chip)
+                                        {
+                                            <span class="tracker-time @UrgencyClass(entry.Urgency)">@chip</span>
+                                        }
+                                    </li>
+                                }
+                                @if (tracker.Count > 6)
+                                {
+                                    <li class="tracker-line text-muted">… and @(tracker.Count - 6) more</li>
+                                }
+                            </ul>
+                        </div>
                     }
+
                     @if (!character.CanAct)
                     {
-                        <div class="mt-2 small text-muted">Cannot act — another character completes this board.</div>
+                        <div class="mt-2 small text-muted">Another character completes this board.</div>
                     }
                     @foreach (var title in character.Titles)
                     {
@@ -75,6 +76,28 @@
     }
 </div>
 
+@{
+    var pickups = Party.PickupTracker();
+}
+@if (pickups.Count > 0)
+{
+    <div class="card quest-tracker-optional">
+        <div class="card-body py-2">
+            <div class="tracker-heading">📯 Optional — pick-up quests for anyone</div>
+            <ul class="list-unstyled mb-0">
+                @foreach (var entry in pickups)
+                {
+                    var track = GameContent.TrackFor(entry.Quest.SkillLine);
+                    <li class="tracker-line">
+                        <span class="tracker-name">@GameContent.QuestIcon(entry.Quest.IconKey) @entry.Quest.Name</span>
+                        <span class="tracker-time text-muted">@entry.Quest.ExperienceReward xp · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
 @code {
     private System.Threading.Timer? refresh;
 
@@ -88,6 +111,21 @@
         Party.SelectCharacter(id);
         Navigation.NavigateTo("board");
     }
+
+    private static string? TimeChip(TrackerEntry entry) => entry.Urgency switch
+    {
+        TrackerUrgency.WindowPassed => $"past {entry.Quest.BonusUntil!.Value:HH\\:mm}",
+        TrackerUrgency.ExpiringSoon or TrackerUrgency.WindowOpen => $"⭐ {Format(entry.Remaining!.Value)}",
+        _ => null
+    };
+
+    private static string UrgencyClass(TrackerUrgency urgency) => urgency switch
+    {
+        TrackerUrgency.WindowPassed => "q-passed",
+        TrackerUrgency.ExpiringSoon => "q-soon",
+        TrackerUrgency.WindowOpen => "q-open",
+        _ => ""
+    };
 
     private static string Format(TimeSpan span) =>
         span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes}m" : $"{span.Minutes}m";

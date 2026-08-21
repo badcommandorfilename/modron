@@ -21,6 +21,4 @@ public static class LifeStageRules
     public static bool CanAct(this LifeStage stage) => stage != LifeStage.Infant;
 
     public static bool CanLinkAccount(this LifeStage stage) => stage != LifeStage.Infant;
-
-    public static bool UsesSimpleBoard(this LifeStage stage) => stage == LifeStage.Child;
 }

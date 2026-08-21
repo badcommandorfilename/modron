@@ -23,5 +23,6 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\content\achievements.yaml" LogicalName="content.achievements.yaml" />
     <EmbeddedResource Include="..\..\content\loot.yaml" LogicalName="content.loot.yaml" />
+    <EmbeddedResource Include="..\..\content\quest-templates.yaml" LogicalName="content.quest-templates.yaml" />
   </ItemGroup>
 </Project>

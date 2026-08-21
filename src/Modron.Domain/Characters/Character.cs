@@ -72,8 +72,6 @@ public sealed record Character
 
     public bool CanAct => LifeStage.CanAct();
 
-    public bool UsesSimpleBoard => LifeStage.UsesSimpleBoard();
-
     public static Character Create(
         string name,
         CharacterClassId characterClass,

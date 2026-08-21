@@ -249,7 +249,6 @@ public sealed class CharacterTests
         var grown = child.ChangeLifeStage(LifeStage.Adult);
 
         grown.LifeStage.Should().Be(LifeStage.Adult);
-        grown.UsesSimpleBoard.Should().BeFalse();
         grown.Class.Should().Be(CharacterClassCatalogue.Seer);
         grown.Experience.Should().Be(child.Experience);
         grown.ReputationPoints(Housekeeping).Should().Be(400);

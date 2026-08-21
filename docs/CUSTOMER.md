@@ -48,7 +48,7 @@ Name in this document: Bren. Bren is the adult who runs the household.
 | Character | Age | Life stage | Notes |
 | --- | --- | --- | --- |
 | Bren | adult | Adult | Leader. Owns the party. Creates content. Acts for any character |
-| Daughter | 6 years | Child | Shows early signs of the same condition. No email account. Reads a little. Needs pictures and short text |
+| Daughter | 6 years | Child | Shows early signs of the same condition. No email account. Reads a little | 
 | Son | 6 months | Infant | Cannot act. The leader records care work on the character |
 | Father | 70 years | Elder | Lives in the household. Has some quests of his own, mostly medication and appointments |
 
@@ -66,8 +66,9 @@ Rules that follow from this table:
 3. The infant life stage has no self service. Every quest on that character is
    completed by another character. The infant still holds a level, an inventory
    and a history, because the care work is real work and must be seen.
-4. The child life stage uses a reduced screen. Large targets, few words, one
-   picture for each quest.
+4. Every character uses the same screens. Anyone old enough to complete their
+   own work is old enough to read the detail of it, so the application has one
+   interface and no reduced variant.
 5. A life stage may be changed as the person grows. Nothing is lost when it
    changes.
 
@@ -184,12 +185,12 @@ And the record states that Bren acted for the son
 And the son gains the experience and the reputation of the quest
 And Bren gains the same experience and reputation in the Apothecary track as care credit
 
-### CUS-10 The child sees a simple board
+### CUS-10 Every character uses the same screens
 
 Given the daughter is selected and has the child life stage
 When the board is shown
-Then each quest shows one picture and no more than four words
-And the board shows no more than three quests at one time
+Then it is the same board that every other character sees
+And no alternate or reduced interface exists in the application
 
 ### CUS-11 A weekly quest resets on its own day
 
@@ -250,12 +251,12 @@ And a quest in a skill line that the Seer favours grants one extra reputation
 Given the daughter has the child life stage, is at level 4, and holds two titles
 When Bren changes her life stage to adult
 Then her level, her experience, her tokens, her unlocks, her titles and her history are unchanged
-And her screen is no longer the simple board
+And she may now hold an account of her own
 
 ### CUS-19 See what the next week of work will buy
 
 Given the Cooking track of Bren is at Friendly and he holds 2 Chef's Marks
-When Bren opens the marketplace on the Cooking tab
+When Bren opens the market on the Cooking tab
 Then the tier 2 recipes show as needing 1 more Chef's Mark
 And the tier 3 recipes show as needing the Honored standing
 And no unlock is hidden from him
@@ -278,7 +279,7 @@ And his Chef's Marks are unchanged
 
 Given the household has a family recipe that is not in the content files
 When Bren adds an unlock named "Recipe: Nan's Christmas Pudding" to the Cooking track at the Revered standing for 8 Chef's Marks
-Then the unlock appears in the marketplace for the party
+Then the unlock appears in the market for the party
 And no application code was changed to add it
 
 ## 5. Coverage

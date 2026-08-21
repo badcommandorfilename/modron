@@ -123,7 +123,7 @@ public static class GameContent
         Unlock("scholar-reading-together", "Method: Reading Together", UnlockKind.Recipe, Scholar, Standing.Neutral, 3,
             "One book, one chapter, every night."),
         Unlock("scholar-sticker-chart", "A Sheet of Stars", UnlockKind.Cosmetic, Scholar, Standing.Neutral, 2,
-            "Stars shown on the child board. Small, immediate, and it works."),
+            "Stars shown on the character sheet. Small, immediate, and it works."),
         Unlock("scholar-quiet-corner", "A Quiet Corner", UnlockKind.Component, Scholar, Standing.Friendly, 4,
             "Required by the longer practice methods."),
         Unlock("scholar-scales-daily", "Method: Scales Before Songs", UnlockKind.Recipe, Scholar, Standing.Friendly, 5,

@@ -493,18 +493,6 @@ code {
 }
 
 /* ------------------------------------------------------------------ */
-/* Child board: big, bright, friendly                                   */
-/* ------------------------------------------------------------------ */
-.child-quest {
-    border-width: 3px;
-    border-radius: 10px;
-}
-
-.child-quest .btn {
-    border-radius: 8px;
-}
-
-/* ------------------------------------------------------------------ */
 /* Loot rarity, in the colours the source game taught us to read        */
 /* ------------------------------------------------------------------ */
 .rarity-common {
@@ -551,6 +539,74 @@ code {
     border: 1px solid;
     animation: reward-pop 0.35s ease-out;
 }
+
+/* ------------------------------------------------------------------ */
+/* Quest tracker: the objective list on the roster cards. See 9.1       */
+/* ------------------------------------------------------------------ */
+.quest-tracker, .quest-tracker-optional .card-body {
+    border-left: 3px solid var(--gold-700);
+    padding-left: 0.6rem;
+    margin-top: 0.25rem;
+}
+
+.tracker-heading {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold-700);
+    margin-bottom: 0.25rem;
+}
+
+.tracker-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--parchment-dim);
+}
+
+.tracker-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tracker-time {
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.78rem;
+}
+
+.tracker-time.q-passed {
+    color: hsl(0 75% 60%);
+}
+
+.tracker-time.q-soon {
+    color: var(--q-unique);
+}
+
+.tracker-time.q-open {
+    color: var(--gold-300);
+}
+
+.tracker-clear {
+    color: var(--q-uncommon);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.quest-tracker-optional {
+    max-width: 34rem;
+}
+
+.quest-inactive {
+    opacity: 0.55;
+}
+
+
 
 .achievement-toast {
     background:

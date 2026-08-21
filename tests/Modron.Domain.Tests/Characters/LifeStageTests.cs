@@ -19,18 +19,6 @@ public sealed class LifeStageTests
         stage.CanAct().Should().Be(expected);
     }
 
-    [Theory]
-    [InlineData(LifeStage.Adult, false)]
-    [InlineData(LifeStage.Elder, false)]
-    [InlineData(LifeStage.Child, true)]
-    [InlineData(LifeStage.Infant, false)]
-    public void GivenALifeStage_WhenTheBoardStyleIsAsked_ThenOnlyTheChildUsesTheSimpleBoard(
-        LifeStage stage,
-        bool expected)
-    {
-        stage.UsesSimpleBoard().Should().Be(expected);
-    }
-
     [Fact]
     public void GivenAnInfantLifeStage_WhenAnAccountIsLinked_ThenTheCallFails()
     {

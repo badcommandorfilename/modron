@@ -1,10 +1,5 @@
 {
   "features": {
-    "ghcr.io/joshuanianji/devcontainer-features/google-cloud-cli:1": {
-      "version": "1.0.0",
-      "resolved": "ghcr.io/joshuanianji/devcontainer-features/google-cloud-cli@sha256:115b3b4a6c7948c660414a6f9aa601674aa1712e9616f7e436760daeeb4b95f2",
-      "integrity": "sha256:115b3b4a6c7948c660414a6f9aa601674aa1712e9616f7e436760daeeb4b95f2"
-    },
     "ghcr.io/postfinance/devcontainer-features/dotnet:1": {
       "version": "1.0.0",
       "resolved": "ghcr.io/postfinance/devcontainer-features/dotnet@sha256:22bce48a820093d32fb49f321fd2ab37b18e0b0e68d73b3edd13bcffb9efaf63",
