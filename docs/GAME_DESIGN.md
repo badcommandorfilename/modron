@@ -63,14 +63,14 @@ removes experience.
 
 | Class | The role | Duties to the party | Favoured skill lines |
 | --- | --- | --- | --- |
-| The Sentinel | The unshakable wall | Holds the frontline and keeps watch. Makes sure that others can work without fear of ambush or hazard | Housekeeping, Apothecary |
+| The Sentinel | The unshakable wall | Holds the frontline and keeps watch. Makes sure that others can work without fear of ambush or hazard | Housekeeping, Wellbeing |
 | The Paragon | The inspiring ideal | Leads by example, draws the pressure, and holds the values of the group steady | Housekeeping, Scholar |
-| The Shepherd | The keeper of the flock | Guards the health and the spirit of the party through hard journeys. Nobody is left behind | Apothecary, Cooking |
+| The Shepherd | The keeper of the flock | Guards the health and the spirit of the party through hard journeys. Nobody is left behind | Wellbeing, Cooking |
 | The Catalyst | The force multiplier | Sets up advantage, makes openings, and raises what the others already do well | Provisioning, Ledger |
 | The Warden | The sanctuary builder | Secures safe places to rest and recover, and holds the ground around them | Housekeeping, Provisioning |
 | The Scholar | The seeker of truth | Reads what others cannot, finds the weakness, and turns knowledge into an advantage | Scholar, Ledger |
 | The Artisan | The master creator | Keeps the gear working, builds what is missing, and gets past the physical barrier | Cooking, Housekeeping |
-| The Seer | The reader of fate | Sees the unseen, spots the illusion, and senses the danger before it lands | Scholar, Apothecary |
+| The Seer | The reader of fate | Sees the unseen, spots the illusion, and senses the danger before it lands | Scholar, Wellbeing |
 | The Pathfinder | The waymaker | Guides the group through wild country or crowded streets, forages, and opens the escape route | Provisioning, Cooking |
 | The Phantom | The unseen hand | Does the high stakes work without drawing attention, and gathers what others cannot reach | Housekeeping, Ledger |
 | The Herald | The envoy and orator | Commands the social encounter, brokers the alliance, and turns a hostile room | Ledger, Scholar |
@@ -159,7 +159,7 @@ stronger than another and balance holds by construction:
    skill lines.
 
 Example: five levels of Sentinel make the character five percent likelier to
-find loot on Housekeeping and Apothecary quests, and grant one extra
+find loot on Housekeeping and Wellbeing quests, and grant one extra
 reputation on each of them. The duties spread themselves across the party:
 whoever trains into a class becomes the person the household calls for that
 work, and is paid a little better for it.
@@ -182,7 +182,7 @@ code. The leader may rename them, add more, or remove one that is not used.
 | Housekeeping | Dishes, laundry, tidying | Repeated maintenance work |
 | Scholar | Homework, reading, music practice | Learning, for the adult and the child |
 | Ledger | Bills, email, paperwork | Work that is avoided most |
-| Apothecary | Medication, care of another person | Health, and care of the infant and the elder |
+| Wellbeing | Health, hygiene, self-care, care of another person | The daily upkeep of a body, for the adult, the infant and the elder |
 
 ## 5. Progression
 
@@ -482,7 +482,7 @@ never lost.
 | Housekeeping | The Household |
 | Scholar | The Study |
 | Ledger | The Counting House |
-| Apothecary | The Infirmary |
+| Wellbeing | The Sanctum |
 
 The tiers use the World of Warcraft names, starting at Neutral. The lower hostile
 tiers are not used, because nothing in a household should begin as hostile.
@@ -526,7 +526,7 @@ area cannot be traded away to avoid work in another.
 | Housekeeping | Warden's Mark | Keeping the sanctuary |
 | Scholar | Scholar's Mark | Study and practice |
 | Ledger | Steward's Mark | Accounts and correspondence |
-| Apothecary | Healer's Mark | Medicine and care |
+| Wellbeing | Keeper's Mark | Keeping a household well |
 
 A daily quest grants one or two tokens. The variation is taken from the real
 game, where one daily gives one award and another gives two. Variation makes the
@@ -596,7 +596,7 @@ kept deliberately small and honest.
 | Steady Hands | Cooking | The Cooking track grants one extra reputation for each quest |
 | Iron Stomach | Cooking | Unlocks the tier 5 recipe slot |
 | Deep Pantry | Provisioning | Provisioning quests grant one extra token every fifth completion |
-| Light Sleeper | Apothecary | The reminder panel shows Apothecary quests first |
+| Light Sleeper | Wellbeing | The reminder panel shows Wellbeing quests first |
 | Clear Desk | Ledger | A missed Ledger period reduces the streak by half rather than to zero |
 | Quick Study | Scholar | The Scholar track grants one extra reputation for each quest |
 
@@ -643,7 +643,7 @@ content/
         housekeeping.yaml
         scholar.yaml
         ledger.yaml
-        apothecary.yaml
+        wellbeing.yaml
     quests/
         seed-quests.yaml
 ```

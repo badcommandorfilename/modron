@@ -16,6 +16,6 @@ skillLines:
   - id: ledger
     name: Ledger
     covers: Bills, email and paperwork
-  - id: apothecary
-    name: Apothecary
-    covers: Medication and care of another person
+  - id: wellbeing
+    name: Wellbeing
+    covers: Health, hygiene and self-care, for yourself and for others

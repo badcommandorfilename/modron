@@ -83,8 +83,8 @@ change it and add to it at run time. Nothing in this list is written into code.
 | Homework with the daughter | Bren | Daily, school days | Scholar |
 | Cook the evening meal | Bren | Daily | Cooking |
 | Wash the dishes | Bren | Daily | Housekeeping |
-| Take medication | Bren | Daily | Apothecary |
-| Collect the medication prescription | Bren | Monthly | Apothecary |
+| Take medication | Bren | Daily | Wellbeing |
+| Collect the medication prescription | Bren | Monthly | Wellbeing |
 | Buy groceries | Bren | Weekly | Provisioning |
 | Buy nappies and formula | Bren | Weekly | Provisioning |
 | Pay the household bills | Bren | Monthly | Ledger |
@@ -93,8 +93,8 @@ change it and add to it at run time. Nothing in this list is written into code.
 | Tidy the bedroom | Daughter | Daily | Housekeeping |
 | Pack the schoolbag the night before | Daughter | Daily, school nights | Provisioning |
 | Ready for school on time | Daughter | Daily, school days | Scholar |
-| Feed and change | Son | Daily, several times | Apothecary |
-| Take medication | Father | Daily | Apothecary |
+| Feed and change | Son | Daily, several times | Wellbeing |
+| Take medication | Father | Daily | Wellbeing |
 | Do the yearly taxes | Anyone | Once, pick-up | Ledger |
 | Buy the birthday present | Anyone | Once, pick-up | Provisioning |
 | Deep clean the oven | Anyone | Once, pick-up | Housekeeping |
@@ -183,7 +183,7 @@ When Bren completes the quest for the son
 Then the quest is complete on the character of the son
 And the record states that Bren acted for the son
 And the son gains the experience and the reputation of the quest
-And Bren gains the same experience and reputation in the Apothecary track as care credit
+And Bren gains the same experience and reputation in the Wellbeing track as care credit
 
 ### CUS-10 Every character uses the same screens
 

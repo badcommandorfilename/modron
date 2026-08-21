@@ -19,7 +19,7 @@ public sealed class ShippedContentTests
         "housekeeping",
         "scholar",
         "ledger",
-        "apothecary"
+        "wellbeing"
     ];
 
     [Theory]

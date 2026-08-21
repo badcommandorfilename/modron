@@ -25,7 +25,7 @@ public static class GameContent
     private static readonly SkillLineId Housekeeping = SkillLineCatalogue.Housekeeping;
     private static readonly SkillLineId Scholar = SkillLineCatalogue.Scholar;
     private static readonly SkillLineId Ledger = SkillLineCatalogue.Ledger;
-    private static readonly SkillLineId Apothecary = SkillLineCatalogue.Apothecary;
+    private static readonly SkillLineId Wellbeing = SkillLineCatalogue.Wellbeing;
 
     public static ImmutableArray<TrackInfo> Tracks { get; } =
     [
@@ -34,7 +34,7 @@ public static class GameContent
         new(Housekeeping, "The Household", "Warden's Mark", "Warden's Marks", "🧹"),
         new(Scholar, "The Study", "Scholar's Mark", "Scholar's Marks", "📖"),
         new(Ledger, "The Counting House", "Steward's Mark", "Steward's Marks", "🪙"),
-        new(Apothecary, "The Infirmary", "Healer's Mark", "Healer's Marks", "🧪")
+        new(Wellbeing, "The Sanctum", "Keeper's Mark", "Keeper's Marks", "🌿")
     ];
 
     public static TrackInfo TrackFor(SkillLineId line) =>
@@ -161,29 +161,29 @@ public static class GameContent
         Unlock("ledger-guild-banner", "Seal of the Counting House", UnlockKind.Consumable, Ledger, Standing.Friendly, 4,
             "Break the seal and face the paperwork. For 24 hours, Counting House quests grant one extra Steward's Mark and a quarter more experience."),
 
-        // Apothecary, from content/unlocks/apothecary.yaml.
-        Unlock("apothecary-same-place", "Method: Always the Same Place", UnlockKind.Recipe, Apothecary, Standing.Neutral, 2,
+        // Wellbeing, from content/unlocks/wellbeing.yaml.
+        Unlock("wellbeing-same-place", "Method: Always the Same Place", UnlockKind.Recipe, Wellbeing, Standing.Neutral, 2,
             "Medication lives in one place, next to a thing you touch every morning."),
-        Unlock("apothecary-a-weekly-box", "A Weekly Pill Box", UnlockKind.Component, Apothecary, Standing.Neutral, 4,
+        Unlock("wellbeing-a-weekly-box", "A Weekly Pill Box", UnlockKind.Component, Wellbeing, Standing.Neutral, 4,
             "Required by the tracking methods. One glance shows whether today is done."),
-        Unlock("apothecary-nappy-station", "A Stocked Changing Station", UnlockKind.Component, Apothecary, Standing.Neutral, 4,
+        Unlock("wellbeing-nappy-station", "A Stocked Changing Station", UnlockKind.Component, Wellbeing, Standing.Neutral, 4,
             "Required by the infant care methods. Everything within one arm's reach."),
-        Unlock("apothecary-sunday-refill", "Method: The Sunday Refill", UnlockKind.Recipe, Apothecary, Standing.Friendly, 5,
-            "Fill the box every Sunday. One task replaces seven decisions.", "apothecary-a-weekly-box"),
-        Unlock("apothecary-repeat-prescription", "Method: Order Before the Last Week", UnlockKind.Recipe, Apothecary, Standing.Friendly, 5,
+        Unlock("wellbeing-sunday-refill", "Method: The Sunday Refill", UnlockKind.Recipe, Wellbeing, Standing.Friendly, 5,
+            "Fill the box every Sunday. One task replaces seven decisions.", "wellbeing-a-weekly-box"),
+        Unlock("wellbeing-repeat-prescription", "Method: Order Before the Last Week", UnlockKind.Recipe, Wellbeing, Standing.Friendly, 5,
             "Order the repeat when a week remains, not when the box is empty."),
-        Unlock("apothecary-light-sleeper", "Light Sleeper", UnlockKind.Enhancement, Apothecary, Standing.Honored, 8,
-            "The reminder panel shows Apothecary quests before all others."),
-        Unlock("apothecary-an-hour-of-sleep", "An Hour of Sleep", UnlockKind.Consumable, Apothecary, Standing.Honored, 6,
+        Unlock("wellbeing-light-sleeper", "Light Sleeper", UnlockKind.Enhancement, Wellbeing, Standing.Honored, 8,
+            "The reminder panel shows Wellbeing quests before all others."),
+        Unlock("wellbeing-an-hour-of-sleep", "An Hour of Sleep", UnlockKind.Consumable, Wellbeing, Standing.Honored, 6,
             "Another adult takes the night feed. Earned, and the household honours it."),
-        Unlock("apothecary-appointment-chain", "Method: Book the Next One Before Leaving", UnlockKind.Recipe, Apothecary, Standing.Revered, 8,
+        Unlock("wellbeing-appointment-chain", "Method: Book the Next One Before Leaving", UnlockKind.Recipe, Wellbeing, Standing.Revered, 8,
             "The next appointment is made before you leave the current one."),
-        Unlock("apothecary-iron-stomach", "Iron Stomach", UnlockKind.Enhancement, Apothecary, Standing.Revered, 10,
+        Unlock("wellbeing-iron-stomach", "Iron Stomach", UnlockKind.Enhancement, Wellbeing, Standing.Revered, 10,
             "Care work for another character grants one extra reputation."),
-        Unlock("apothecary-the-shepherd", "The Shepherd's Lantern", UnlockKind.Cosmetic, Apothecary, Standing.Exalted, 25,
+        Unlock("wellbeing-the-shepherd", "The Shepherd's Lantern", UnlockKind.Cosmetic, Wellbeing, Standing.Exalted, 25,
             "A portrait border. Nobody in this household was left behind."),
-        Unlock("apothecary-guild-banner", "Incense of the Infirmary", UnlockKind.Consumable, Apothecary, Standing.Friendly, 4,
-            "Burn it on a care-heavy day. For 24 hours, Infirmary quests grant one extra Healer's Mark and a quarter more experience."),
+        Unlock("wellbeing-guild-banner", "Incense of the Sanctum", UnlockKind.Consumable, Wellbeing, Standing.Friendly, 4,
+            "Burn it on a care-heavy day. For 24 hours, Sanctum quests grant one extra Keeper's Mark and a quarter more experience."),
     ];
 
     public static string QuestIcon(string? iconKey) => iconKey switch

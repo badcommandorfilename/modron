@@ -47,7 +47,7 @@ quests:
     name: The Daily Draught
     taskGoal: Take your medication with a glass of water
     assignTo: leader
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     experience: 30
     reputation: 25
@@ -117,10 +117,10 @@ quests:
     icon: coins
 
   - id: quest-prescription
-    name: Restocking the Apothecary
+    name: Restocking the Wellbeing
     taskGoal: Order the repeat prescription and book collection at the pharmacy
     assignTo: leader
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: monthly
     dueDayOfMonth: 1
     experience: 150
@@ -182,12 +182,12 @@ quests:
     name: Tending the Youngest
     taskGoal: Feed Tam and change his nappy
     assignTo: infant
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     experience: 40
     reputation: 25
     tokens: 1
-    careCreditTo: apothecary
+    careCreditTo: wellbeing
     icon: cradle
 
   # The father, seventy, elder life stage.
@@ -195,7 +195,7 @@ quests:
     name: The Evening Draught
     taskGoal: Give Aldric his evening tablets with a glass of water
     assignTo: elder
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     experience: 30
     reputation: 25

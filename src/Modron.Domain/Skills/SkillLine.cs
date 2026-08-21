@@ -14,7 +14,7 @@ public static class SkillLineCatalogue
     public static readonly SkillLineId Housekeeping = new("housekeeping");
     public static readonly SkillLineId Scholar = new("scholar");
     public static readonly SkillLineId Ledger = new("ledger");
-    public static readonly SkillLineId Apothecary = new("apothecary");
+    public static readonly SkillLineId Wellbeing = new("wellbeing");
 
     public static ImmutableArray<SkillLine> Seed { get; } =
     [
@@ -23,7 +23,7 @@ public static class SkillLineCatalogue
         new(Housekeeping, "Housekeeping", "Dishes, laundry and tidying"),
         new(Scholar, "Scholar", "Homework, reading and music practice"),
         new(Ledger, "Ledger", "Bills, email and paperwork"),
-        new(Apothecary, "Apothecary", "Medication and care of another person")
+        new(Wellbeing, "Wellbeing", "Health, hygiene and self-care, for yourself and for others")
     ];
 
     public static ImmutableArray<SkillLineId> SeedIds { get; } = [.. Seed.Select(line => line.Id)];

@@ -318,60 +318,60 @@ templates:
     tier: elite
     icon: scroll
 
-  # Apothecary — The Infirmary
+  # Wellbeing — The Sanctum
   - id: tpl-own-medication
     name: The Daily Draught
     taskGoal: Take your medication with a glass of water
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: potion
   - id: tpl-child-bedtime
     name: The Sleep Ritual
     taskGoal: "Bath, pyjamas, teeth, story, lights out by 19:30"
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: bedroom
   - id: tpl-infant-care
     name: Tending the Youngest
     taskGoal: Feed the baby and change the nappy
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: cradle
   - id: tpl-elder-medication
     name: The Evening Draught
     taskGoal: Give the evening tablets with a glass of water
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: potion
   - id: tpl-prescription
-    name: Restocking the Apothecary
+    name: Restocking the Wellbeing
     taskGoal: Order the repeat prescription and book collection at the pharmacy
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: monthly
     tier: standard
     icon: mortar
   - id: tpl-book-checkup
-    name: Summon the Healer
+    name: The Appointed Hour
     taskGoal: Book the overdue doctor or dentist appointment and put it in the calendar
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: once
     tier: elite
     icon: mortar
   - id: tpl-walk-outside
     name: Patrol the Borders
     taskGoal: Take a twenty minute walk outside in daylight
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: chest
   - id: tpl-early-night
     name: Retreat at Dusk
     taskGoal: "In bed with screens off by 22:30"
-    skillLine: apothecary
+    skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: bedroom

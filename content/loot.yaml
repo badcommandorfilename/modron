@@ -147,31 +147,31 @@ loot:
     guild: ledger
     flavour: First try. No reset email. The clerks still whisper about it.
 
-  # The Infirmary
+  # The Sanctum
   - id: loot-plaster-with-dinosaurs
     name: A Plaster with Dinosaurs On
     rarity: common
-    guild: apothecary
+    guild: wellbeing
     flavour: Clinically proven to work forty percent better than plain ones.
   - id: loot-the-clean-bib
     name: A Bib, Briefly Clean
     rarity: common
-    guild: apothecary
+    guild: wellbeing
     flavour: Photographed immediately, for the historical record.
   - id: loot-the-full-nights-sleep
     name: Rumour of a Full Night's Sleep
     rarity: rare
-    guild: apothecary
+    guild: wellbeing
     flavour: Unconfirmed. Believed to occur in other households.
   - id: loot-the-perfectly-timed-nap
     name: The Perfectly Timed Nap
     rarity: epic
-    guild: apothecary
+    guild: wellbeing
     flavour: Both children. Simultaneously. Forty minutes.
   - id: loot-the-thermometer-of-truth
     name: The Thermometer of Truth
     rarity: unique
-    guild: apothecary
+    guild: wellbeing
     flavour: Read correctly on the first beep, to the astonishment of all.
 
   # The shared table, behind every guild

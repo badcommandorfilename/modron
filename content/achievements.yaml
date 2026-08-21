@@ -44,10 +44,10 @@ achievements:
     description: Complete your first Ledger quest. The envelope was never as heavy as it looked.
     trigger: { kind: skillCount, skillLine: ledger, value: 1 }
     reward: { tokens: 1 }
-  - id: ach-first-apothecary
+  - id: ach-first-wellbeing
     name: First Watch
-    description: Complete your first Apothecary quest. Care work, counted from the start.
-    trigger: { kind: skillCount, skillLine: apothecary, value: 1 }
+    description: Complete your first Wellbeing quest. Care work, counted from the start.
+    trigger: { kind: skillCount, skillLine: wellbeing, value: 1 }
     reward: { tokens: 1 }
 
   # ------------------------------------------------------------------
@@ -471,87 +471,87 @@ achievements:
     reward: { tokens: 2 }
 
   # ------------------------------------------------------------------
-  # The Infirmary (apothecary)
+  # The Sanctum (wellbeing)
   # ------------------------------------------------------------------
-  - id: ach-infirmary-streak-3
+  - id: ach-sanctum-streak-3
     name: Three Doses True
     description: Three days of care work in a row. Health is a habit before it is anything else.
-    trigger: { kind: skillStreak, skillLine: apothecary, value: 3 }
+    trigger: { kind: skillStreak, skillLine: wellbeing, value: 3 }
     reward: { tokens: 1 }
-  - id: ach-infirmary-streak-7
+  - id: ach-sanctum-streak-7
     name: The Careful Week
-    description: Seven straight days of apothecary work. Nobody was left behind.
-    trigger: { kind: skillStreak, skillLine: apothecary, value: 7 }
+    description: Seven straight days of wellbeing work. Nobody was left behind.
+    trigger: { kind: skillStreak, skillLine: wellbeing, value: 7 }
     reward: { tokens: 2 }
-  - id: ach-infirmary-streak-14
+  - id: ach-sanctum-streak-14
     name: Fourteen Nights of Watch
     description: Two unbroken weeks of care. The quiet work that holds everything else up.
-    trigger: { kind: skillStreak, skillLine: apothecary, value: 14 }
+    trigger: { kind: skillStreak, skillLine: wellbeing, value: 14 }
     reward: { tokens: 3 }
-  - id: ach-infirmary-streak-30
+  - id: ach-sanctum-streak-30
     name: The Shepherd's Month
     description: Thirty consecutive days of care work. This is love with a checklist.
-    trigger: { kind: skillStreak, skillLine: apothecary, value: 30 }
+    trigger: { kind: skillStreak, skillLine: wellbeing, value: 30 }
     reward: { tokens: 5, title: The Watchful }
-  - id: ach-infirmary-count-10
+  - id: ach-sanctum-count-10
     name: Ten Rounds of the Ward
-    description: Ten apothecary quests completed.
-    trigger: { kind: skillCount, skillLine: apothecary, value: 10 }
+    description: Ten wellbeing quests completed.
+    trigger: { kind: skillCount, skillLine: wellbeing, value: 10 }
     reward: { tokens: 1 }
-  - id: ach-infirmary-count-50
+  - id: ach-sanctum-count-50
     name: Fifty Draughts Poured
-    description: Fifty apothecary quests. Steady hands, steady heart.
-    trigger: { kind: skillCount, skillLine: apothecary, value: 50 }
+    description: Fifty wellbeing quests. Steady hands, steady heart.
+    trigger: { kind: skillCount, skillLine: wellbeing, value: 50 }
     reward: { tokens: 3 }
-  - id: ach-infirmary-count-100
+  - id: ach-sanctum-count-100
     name: The Hundred Bandages
-    description: One hundred apothecary quests. Care work is real work, and here is the proof.
-    trigger: { kind: skillCount, skillLine: apothecary, value: 100 }
+    description: One hundred wellbeing quests. Care work is real work, and here is the proof.
+    trigger: { kind: skillCount, skillLine: wellbeing, value: 100 }
     reward: { tokens: 4 }
-  - id: ach-infirmary-count-250
-    name: Matron of the Long Watch
-    description: Two hundred and fifty apothecary quests. The Infirmary lights a candle for you.
-    trigger: { kind: skillCount, skillLine: apothecary, value: 250 }
-    reward: { tokens: 6, title: Matron of the Long Watch }
-  - id: ach-infirmary-friendly
-    name: Welcome at the Infirmary
-    description: Reach Friendly with The Infirmary.
-    trigger: { kind: standing, skillLine: apothecary, standing: friendly }
+  - id: ach-sanctum-count-250
+    name: Keeper of the Long Watch
+    description: Two hundred and fifty wellbeing quests. The Sanctum lights a candle for you.
+    trigger: { kind: skillCount, skillLine: wellbeing, value: 250 }
+    reward: { tokens: 6, title: Keeper of the Long Watch }
+  - id: ach-sanctum-friendly
+    name: Welcome at the Sanctum
+    description: Reach Friendly with The Sanctum.
+    trigger: { kind: standing, skillLine: wellbeing, standing: friendly }
     reward: { tokens: 1 }
-  - id: ach-infirmary-honored
-    name: Honored by the Healers
-    description: Reach Honored with The Infirmary. The medication routine holds.
-    trigger: { kind: standing, skillLine: apothecary, standing: honored }
+  - id: ach-sanctum-honored
+    name: Honored by the Keepers
+    description: Reach Honored with The Sanctum. The medication routine holds.
+    trigger: { kind: standing, skillLine: wellbeing, standing: honored }
     reward: { tokens: 2 }
-  - id: ach-infirmary-revered
+  - id: ach-sanctum-revered
     name: The Steady Pulse
-    description: Reach Revered with The Infirmary. Care is a strength of this house.
-    trigger: { kind: standing, skillLine: apothecary, standing: revered }
+    description: Reach Revered with The Sanctum. Care is a strength of this house.
+    trigger: { kind: standing, skillLine: wellbeing, standing: revered }
     reward: { tokens: 3 }
-  - id: ach-infirmary-exalted
-    name: Master of the Infirmary
-    description: Reach Exalted with The Infirmary. Mastery of the highest-stakes track.
-    trigger: { kind: standing, skillLine: apothecary, standing: exalted }
-    reward: { tokens: 5, title: Master of the Infirmary }
-  - id: ach-infirmary-level-5
+  - id: ach-sanctum-exalted
+    name: Master of the Sanctum
+    description: Reach Exalted with The Sanctum. Mastery of the highest-stakes track.
+    trigger: { kind: standing, skillLine: wellbeing, standing: exalted }
+    reward: { tokens: 5, title: Master of the Sanctum }
+  - id: ach-sanctum-level-5
     name: Five Vials Deep
-    description: Apothecary skill level 5.
-    trigger: { kind: skillLevel, skillLine: apothecary, value: 5 }
+    description: Wellbeing skill level 5.
+    trigger: { kind: skillLevel, skillLine: wellbeing, value: 5 }
     reward: { tokens: 2 }
-  - id: ach-infirmary-level-10
+  - id: ach-sanctum-level-10
     name: The Tenth Tincture
-    description: Apothecary skill level 10.
-    trigger: { kind: skillLevel, skillLine: apothecary, value: 10 }
-    reward: { tokens: 4, title: Physician of the House }
-  - id: ach-infirmary-owned-3
+    description: Wellbeing skill level 10.
+    trigger: { kind: skillLevel, skillLine: wellbeing, value: 10 }
+    reward: { tokens: 4, title: Keeper of the House }
+  - id: ach-sanctum-owned-3
     name: A Stocked Satchel
-    description: Own three unlocks from The Infirmary stall.
-    trigger: { kind: unlocksOwned, skillLine: apothecary, value: 3 }
+    description: Own three unlocks from The Sanctum stall.
+    trigger: { kind: unlocksOwned, skillLine: wellbeing, value: 3 }
     reward: { tokens: 1 }
-  - id: ach-infirmary-owned-6
-    name: The Full Dispensary
-    description: Own six unlocks from The Infirmary stall.
-    trigger: { kind: unlocksOwned, skillLine: apothecary, value: 6 }
+  - id: ach-sanctum-owned-6
+    name: The Full Larder of Care
+    description: Own six unlocks from The Sanctum stall.
+    trigger: { kind: unlocksOwned, skillLine: wellbeing, value: 6 }
     reward: { tokens: 2 }
 
   # ------------------------------------------------------------------

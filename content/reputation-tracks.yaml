@@ -45,7 +45,7 @@ tracks:
     name: The Counting House
     tokenName: Steward's Mark
     tokenPlural: Steward's Marks
-  - skillLine: apothecary
-    name: The Infirmary
-    tokenName: Healer's Mark
-    tokenPlural: Healer's Marks
+  - skillLine: wellbeing
+    name: The Sanctum
+    tokenName: Keeper's Mark
+    tokenPlural: Keeper's Marks

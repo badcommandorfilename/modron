@@ -26,7 +26,7 @@ public static class CharacterClassCatalogue
             "The Sentinel",
             "The unshakable wall",
             "Holds the frontline and keeps watch. Makes sure that others can work without fear of ambush or hazard.",
-            [SkillLineCatalogue.Housekeeping, SkillLineCatalogue.Apothecary]),
+            [SkillLineCatalogue.Housekeeping, SkillLineCatalogue.Wellbeing]),
         new(
             Paragon,
             "The Paragon",
@@ -38,7 +38,7 @@ public static class CharacterClassCatalogue
             "The Shepherd",
             "The keeper of the flock",
             "Guards the health and the spirit of the party through hard journeys. Nobody is left behind.",
-            [SkillLineCatalogue.Apothecary, SkillLineCatalogue.Cooking]),
+            [SkillLineCatalogue.Wellbeing, SkillLineCatalogue.Cooking]),
         new(
             Catalyst,
             "The Catalyst",
@@ -68,7 +68,7 @@ public static class CharacterClassCatalogue
             "The Seer",
             "The reader of fate",
             "Sees the unseen, spots the illusion, and senses the danger before it lands.",
-            [SkillLineCatalogue.Scholar, SkillLineCatalogue.Apothecary]),
+            [SkillLineCatalogue.Scholar, SkillLineCatalogue.Wellbeing]),
         new(
             Pathfinder,
             "The Pathfinder",

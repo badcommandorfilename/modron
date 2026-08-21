@@ -826,7 +826,7 @@ public sealed class PartyState
         Add("quest-dishes", Quest("Scouring the Cauldrons", "Wash, dry and put away all dishes; wipe down the sink", leader,
             SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "dishes"));
         Add("quest-medication-bren", Quest("The Daily Draught", "Take your medication with a glass of water", leader,
-            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(21, 0)));
+            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(21, 0)));
         Add("quest-homework", Quest("The Apprentice's Lesson", "Sit with her and finish today's homework sheet together", leader,
             SkillLineCatalogue.Scholar, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
             50, 25, 1, SkillLineCatalogue.Scholar, "book"));
@@ -838,8 +838,8 @@ public sealed class PartyState
             SkillLineCatalogue.Ledger, QuestCadence.EveryWeek(DayOfWeek.Monday), 100, 90, 3, null, "scroll"));
         Add("quest-bills", Quest("Settling the Accounts", "Pay every bill in the folder and file the receipts", leader,
             SkillLineCatalogue.Ledger, QuestCadence.EveryMonth(1), 200, 180, 5, null, "coins"));
-        Add("quest-prescription", Quest("Restocking the Apothecary", "Order the repeat prescription and book collection at the pharmacy", leader,
-            SkillLineCatalogue.Apothecary, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"));
+        Add("quest-prescription", Quest("Restocking the Wellbeing", "Order the repeat prescription and book collection at the pharmacy", leader,
+            SkillLineCatalogue.Wellbeing, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"));
         Add("quest-violin", Quest("Practice the Violin", "Practise violin for ten minutes", child,
             SkillLineCatalogue.Scholar, QuestCadence.EveryDay(), 50, 25, 1, null, "violin"));
         Add("quest-tidy-room", Quest("Tidy Your Room", "Toys in the box, clothes in the basket, books on the shelf", child,
@@ -853,9 +853,9 @@ public sealed class PartyState
             QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
             40, 25, 1, null, "bell", new TimeOnly(8, 30)));
         Add("quest-feed-and-change", Quest("Tending the Youngest", "Feed Tam and change his nappy", infant,
-            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Apothecary, "cradle"));
+            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Wellbeing, "cradle"));
         Add("quest-medication-father", Quest("The Evening Draught", "Give Aldric his evening tablets with a glass of water", elder,
-            SkillLineCatalogue.Apothecary, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(20, 0)));
+            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(20, 0)));
 
         // Pick-up quests: anyone may take them. See GAME_DESIGN.md 6.9.
         Add("quest-taxes", Quest("Slay the Tax Dragon", "Gather income statements and receipts, lodge the yearly tax return", null,

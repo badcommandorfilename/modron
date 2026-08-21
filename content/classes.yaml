@@ -7,7 +7,7 @@ classes:
     name: The Sentinel
     role: The unshakable wall
     duties: Holds the frontline and keeps watch. Makes sure that others can work without fear of ambush or hazard.
-    favours: [housekeeping, apothecary]
+    favours: [housekeeping, wellbeing]
     wants: [enhancement, component]
 
   - id: paragon
@@ -21,7 +21,7 @@ classes:
     name: The Shepherd
     role: The keeper of the flock
     duties: Guards the health and the spirit of the party through hard journeys. Nobody is left behind.
-    favours: [apothecary, cooking]
+    favours: [wellbeing, cooking]
     wants: [recipe, consumable]
 
   - id: catalyst
@@ -56,7 +56,7 @@ classes:
     name: The Seer
     role: The reader of fate
     duties: Sees the unseen, spots the illusion, and senses the danger before it lands.
-    favours: [scholar, apothecary]
+    favours: [scholar, wellbeing]
     wants: [enhancement, cosmetic]
 
   - id: pathfinder
