@@ -62,7 +62,11 @@ else
 
     @if (purchaseMessage is not null)
     {
-        <div class="alert @(purchaseSucceeded ? "alert-success" : "alert-warning")">@purchaseMessage</div>
+        @if (purchaseSucceeded)
+        {
+            <Celebration @key="(1, celebrationId)" Kind="CelebrationKind.Purchase" Banner="UNLOCKED" Subtitle="@boughtName" />
+        }
+        <div class="alert @(purchaseSucceeded ? "alert-success reward-panel" : "alert-warning")" @key="(2, celebrationId)">@purchaseMessage</div>
     }
 
     @foreach (var tier in ReputationLadder.Default.Standings)
@@ -81,7 +85,7 @@ else
             @foreach (var view in unlocks)
             {
                 <div class="col-sm-6 col-lg-4 mb-3">
-                    <div class="card h-100 @(view.State == UnlockAvailability.Owned ? "border-success" : view.State == UnlockAvailability.Affordable ? "border-primary" : "")">
+                    <div class="card h-100 @(view.State == UnlockAvailability.Owned ? "border-success" : view.State == UnlockAvailability.Affordable ? "border-primary" : "") @(view.Unlock.Id == boughtId ? "purchase-flash" : "")" @key="(view.Unlock.Id, celebrationId)">
                         <div class="card-body">
                             <h6 class="card-title">@GameContent.UnlockIcon(view.Unlock.Kind) @view.Unlock.Name</h6>
                             <p class="small text-muted mb-2">@view.Unlock.Description</p>
@@ -121,6 +125,9 @@ else
     private SkillLineId selectedLine = SkillLineCatalogue.Cooking;
     private string? purchaseMessage;
     private bool purchaseSucceeded;
+    private UnlockId? boughtId;
+    private string? boughtName;
+    private int celebrationId;
 
     private void Buy(UnlockId unlockId)
     {
@@ -134,11 +141,15 @@ else
             var unlock = Party.BuyUnlock(character.Id, unlockId);
             purchaseSucceeded = true;
             purchaseMessage = $"{unlock.Name} unlocked! Find it in the inventory.";
+            boughtId = unlock.Id;
+            boughtName = unlock.Name;
+            celebrationId++;
         }
         catch (UnlockRefusedException refused)
         {
             purchaseSucceeded = false;
             purchaseMessage = refused.Message;
+            boughtId = null;
         }
     }
 

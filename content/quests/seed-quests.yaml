@@ -1,249 +1,140 @@
-# Seed quests for a new party. Taken from the real household work in
-# docs/CUSTOMER.md. Names follow the World of Warcraft daily style: short,
-# specific and a little playful, because a chore with a good name gets done.
+# The starting board of a new party. Every quest is a reference to a template in
+# quest-templates.yaml plus the overrides this household needs, so a task is
+# described in exactly one place. See docs/GAME_DESIGN.md 9.7.
 #
-# Reward shape follows the real cooking dailies: most grant one token, some grant
-# two. Reputation is 25 for a daily, more for weekly and monthly work.
+# id        the stable key. Seed achievements in achievements.yaml refer to it.
+# template  the template to copy: name, task goal, guild, cadence, tier, icon.
+# assignTo  leader | child | infant | elder | anyone. "anyone" makes it a pick-up.
+#
+# Everything else is optional and overrides the template: name, taskGoal,
+# cadence, activeDays, dueDay, dueDayOfMonth, experience, reputation, tokens,
+# careCreditTo, bonusUntil, icon. Rewards default to the template's tier:
+# standard = 50 xp / 25 rep / 1 token, elite = 120 xp / 80 rep / 3 tokens.
 
 quests:
   # Bren, the party leader.
   - id: quest-lunchboxes
-    name: Marching Rations
-    taskGoal: "Pack each lunchbox: sandwich, fruit, snack, filled water bottle"
+    template: tpl-lunchboxes
     assignTo: leader
-    skillLine: provisioning
-    cadence: daily
-    activeDays: [monday, tuesday, wednesday, thursday, friday]
-    experience: 50
-    reputation: 25
-    tokens: 1
     bonusUntil: "08:30"
-    icon: lunchbox
 
   - id: quest-evening-meal
-    name: Supper for the Company
-    taskGoal: Decide tonight's dinner, defrost and prep ingredients, cook and serve
+    template: tpl-cook-dinner
     assignTo: leader
-    skillLine: cooking
-    cadence: daily
     experience: 60
-    reputation: 25
     tokens: 2
     bonusUntil: "19:30"
-    icon: cooking-pot
 
   - id: quest-dishes
-    name: Scouring the Cauldrons
-    taskGoal: Wash, dry and put away all dishes; wipe down the sink
+    template: tpl-dishes
     assignTo: leader
-    skillLine: housekeeping
-    cadence: daily
     experience: 40
-    reputation: 25
-    tokens: 1
-    icon: dishes
 
   - id: quest-medication-bren
-    name: The Daily Draught
-    taskGoal: Take your medication with a glass of water
+    template: tpl-own-medication
     assignTo: leader
-    skillLine: wellbeing
-    cadence: daily
     experience: 30
-    reputation: 25
-    tokens: 1
     bonusUntil: "21:00"
-    icon: potion
 
   - id: quest-homework
-    name: The Apprentice's Lesson
+    template: tpl-homework
+    assignTo: elder
     taskGoal: Sit with her and finish today's homework sheet together
-    assignTo: leader
-    skillLine: scholar
-    cadence: daily
-    activeDays: [monday, tuesday, wednesday, thursday, friday]
-    experience: 50
-    reputation: 25
-    tokens: 1
     careCreditTo: scholar
-    icon: book
 
   - id: quest-groceries
-    name: Provisioning the Expedition
-    taskGoal: Buy everything on the standing grocery list
+    template: tpl-groceries
     assignTo: leader
-    skillLine: provisioning
-    cadence: weekly
     dueDay: saturday
-    experience: 120
     reputation: 90
-    tokens: 3
-    icon: basket
 
   - id: quest-nappies-formula
-    name: Supplies for the Youngest
-    taskGoal: Check remaining nappies, formula, zinc cream; buy whatever is low
+    template: tpl-baby-supplies
     assignTo: leader
-    skillLine: provisioning
-    cadence: weekly
     dueDay: saturday
     experience: 80
     reputation: 60
     tokens: 2
-    icon: bottle
 
   - id: quest-waiting-email
-    name: The Unopened Correspondence
-    taskGoal: Reply to every email that has waited longer than a day
+    template: tpl-email-inbox
     assignTo: leader
-    skillLine: ledger
-    cadence: weekly
     dueDay: monday
     experience: 100
     reputation: 90
     tokens: 3
-    icon: scroll
 
   - id: quest-bills
-    name: Settling the Accounts
-    taskGoal: Pay every bill in the folder and file the receipts
-    assignTo: leader
-    skillLine: ledger
-    cadence: monthly
-    dueDayOfMonth: 1
+    template: tpl-pay-bills
+    assignTo: elder
+    dueDayOfMonth: 7
     experience: 200
     reputation: 180
     tokens: 5
-    icon: coins
 
   - id: quest-prescription
-    name: Restocking the Wellbeing
-    taskGoal: Order the repeat prescription and book collection at the pharmacy
+    template: tpl-prescription
     assignTo: leader
-    skillLine: wellbeing
-    cadence: monthly
     dueDayOfMonth: 1
     experience: 150
     reputation: 150
     tokens: 4
-    icon: mortar
 
-  # The daughter, six years old, child life stage. Short names, one picture.
+  # Wren, six years old.
   - id: quest-violin
+    template: tpl-music-practice
+    assignTo: child
     name: Practice the Violin
     taskGoal: Practise violin for ten minutes
-    assignTo: child
-    skillLine: scholar
-    cadence: daily
-    experience: 50
-    reputation: 25
-    tokens: 1
-    icon: violin
 
   - id: quest-tidy-room
-    name: Tidy Your Room
-    taskGoal: Toys in the box, clothes in the basket, books on the shelf
+    template: tpl-tidy-room
     assignTo: child
-    skillLine: housekeeping
-    cadence: daily
     experience: 40
-    reputation: 25
-    tokens: 1
-    icon: bedroom
 
   - id: quest-pack-schoolbag
-    name: Pack the Schoolbag
-    taskGoal: Homework folder, reading book, hat and water bottle in the bag
+    template: tpl-pack-schoolbag
     assignTo: child
-    skillLine: provisioning
-    cadence: daily
     activeDays: [sunday, monday, tuesday, wednesday, thursday]
     experience: 40
-    reputation: 25
-    tokens: 1
     bonusUntil: "19:30"
-    icon: backpack
 
   - id: quest-ready-for-school
-    name: Ready for School on Time
-    taskGoal: Dressed, breakfast eaten, teeth brushed, shoes on by 08:30
+    template: tpl-ready-for-school
     assignTo: child
-    skillLine: scholar
-    cadence: daily
-    activeDays: [monday, tuesday, wednesday, thursday, friday]
     experience: 40
-    reputation: 25
-    tokens: 1
     bonusUntil: "08:30"
-    icon: bell
 
-  # The son, six months old, infant life stage. Another character always acts.
+  # Tam, six months old. Another character always acts.
   - id: quest-feed-and-change
-    name: Tending the Youngest
-    taskGoal: Feed Tam and change his nappy
+    template: tpl-infant-care
     assignTo: infant
-    skillLine: wellbeing
-    cadence: daily
+    taskGoal: Feed Tam and change his nappy
     experience: 40
-    reputation: 25
-    tokens: 1
     careCreditTo: wellbeing
-    icon: cradle
 
-  # The father, seventy, elder life stage.
-  - id: quest-medication-father
-    name: The Evening Draught
-    taskGoal: Give Aldric his evening tablets with a glass of water
-    assignTo: elder
-    skillLine: wellbeing
-    cadence: daily
-    experience: 30
-    reputation: 25
-    tokens: 1
-    dueBy: "20:00"
-    icon: potion
+
   # Pick-up quests. No assignee: anyone may take them, and taking one after
   # clearing your own board earns the Above and Beyond bonus. See 6.9.
   - id: quest-taxes
-    name: Slay the Tax Dragon
-    taskGoal: Gather income statements and receipts, lodge the yearly tax return
+    template: tpl-taxes
     assignTo: anyone
-    skillLine: ledger
-    cadence: once
     experience: 300
     reputation: 200
     tokens: 6
-    icon: dragon
 
-  - id: quest-birthday-present
-    name: The Birthday Offering
-    taskGoal: Choose, buy and wrap the birthday present
-    assignTo: anyone
-    skillLine: provisioning
-    cadence: once
-    experience: 150
-    reputation: 100
-    tokens: 3
-    icon: gift
 
   - id: quest-clean-oven
-    name: Purge the Blackened Depths
-    taskGoal: Remove racks, apply oven cleaner, wait, scrub and wipe clean
+    template: tpl-clean-oven
     assignTo: anyone
-    skillLine: housekeeping
-    cadence: once
     experience: 200
     reputation: 150
     tokens: 4
-    icon: flame
 
   - id: quest-outgrown-clothes
-    name: The Outgrown Hoard
-    taskGoal: Sort outgrown clothes into keep, donate and bin bags
+    template: tpl-declutter-room
     assignTo: anyone
-    skillLine: housekeeping
-    cadence: once
+    taskGoal: Sort outgrown clothes into keep, donate and bin bags
     experience: 150
     reputation: 100
     tokens: 3
-    icon: chest

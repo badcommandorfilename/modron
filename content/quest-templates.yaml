@@ -225,7 +225,7 @@ templates:
     tier: standard
     icon: book
   - id: tpl-music-practice
-    name: Practice the Violin
+    name: Bard Training
     taskGoal: Practise the instrument for ten minutes
     skillLine: scholar
     cadence: daily
@@ -320,14 +320,14 @@ templates:
 
   # Wellbeing — The Sanctum
   - id: tpl-own-medication
-    name: The Daily Draught
-    taskGoal: Take your medication with a glass of water
+    name: As Prescribed
+    taskGoal: Take your medication with food or a glass of water
     skillLine: wellbeing
     cadence: daily
     tier: standard
     icon: potion
   - id: tpl-child-bedtime
-    name: The Sleep Ritual
+    name: The Night Ritual
     taskGoal: "Bath, pyjamas, teeth, story, lights out by 19:30"
     skillLine: wellbeing
     cadence: daily
@@ -348,7 +348,7 @@ templates:
     tier: standard
     icon: potion
   - id: tpl-prescription
-    name: Restocking the Wellbeing
+    name: Restocking the Sanctum
     taskGoal: Order the repeat prescription and book collection at the pharmacy
     skillLine: wellbeing
     cadence: monthly

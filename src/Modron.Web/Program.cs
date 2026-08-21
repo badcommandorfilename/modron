@@ -9,11 +9,13 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
-// Content is data. Achievements, loot and templates come from the canonical YAML files, embedded at build.
+// Content is data. Achievements, loot, templates and the starting board come from
+// the canonical YAML files, embedded at build.
 builder.Services.AddSingleton(new PartyState(
     ContentYaml.ParseAchievements(ReadEmbedded("content.achievements.yaml")),
     ContentYaml.ParseLoot(ReadEmbedded("content.loot.yaml")),
-    ContentYaml.ParseTemplates(ReadEmbedded("content.quest-templates.yaml"))));
+    ContentYaml.ParseTemplates(ReadEmbedded("content.quest-templates.yaml")),
+    ContentYaml.ParseSeedQuests(ReadEmbedded("content.seed-quests.yaml"))));
 
 await builder.Build().RunAsync();
 

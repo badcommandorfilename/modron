@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Modron.Domain.Identity;
 using Modron.Domain.Reputation;
 using YamlDotNet.Serialization;
@@ -57,7 +58,39 @@ public sealed record QuestTemplate(
     string Tier,
     string Icon);
 
-/// <summary>Parses content/achievements.yaml and content/loot.yaml fetched from the server.</summary>
+/// <summary>The reward numbers behind a tier name. See GAME_DESIGN.md 9.6.</summary>
+public sealed record QuestTier(string Name, int Experience, int Reputation, int Tokens)
+{
+    public static QuestTier Standard { get; } = new("standard", 50, 25, 1);
+
+    public static QuestTier Elite { get; } = new("elite", 120, 80, 3);
+
+    public static QuestTier ByName(string? name) =>
+        string.Equals(name, "elite", StringComparison.OrdinalIgnoreCase) ? Elite : Standard;
+}
+
+/// <summary>
+/// One quest on the starting board: a template reference plus this household's
+/// overrides. Every field but Id, Template and AssignTo is optional.
+/// </summary>
+public sealed record SeedQuest(
+    string Id,
+    string Template,
+    string AssignTo,
+    string? Name,
+    string? TaskGoal,
+    string? Cadence,
+    ImmutableArray<DayOfWeek> ActiveDays,
+    DayOfWeek? DueDay,
+    int? DueDayOfMonth,
+    int? Experience,
+    int? Reputation,
+    int? Tokens,
+    SkillLineId? CareCreditTo,
+    TimeOnly? BonusUntil,
+    string? Icon);
+
+/// <summary>Parses the content files under content/, embedded at build.</summary>
 public static class ContentYaml
 {
     private static readonly IDeserializer Yaml = new DeserializerBuilder()
@@ -99,6 +132,63 @@ public static class ContentYaml
         }
 
         return [.. file.Templates.Select(ToTemplate)];
+    }
+
+    public static ImmutableArray<SeedQuest> ParseSeedQuests(string yaml)
+    {
+        var file = Yaml.Deserialize<SeedQuestsFile>(yaml);
+
+        if (file?.Quests is null || file.Quests.Count == 0)
+        {
+            throw new InvalidOperationException("seed-quests.yaml holds no quests.");
+        }
+
+        return [.. file.Quests.Select(ToSeedQuest)];
+    }
+
+    private static SeedQuest ToSeedQuest(SeedQuestEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Id)
+            || string.IsNullOrWhiteSpace(entry.Template)
+            || string.IsNullOrWhiteSpace(entry.AssignTo))
+        {
+            throw new InvalidOperationException(
+                $"Seed quest '{entry.Id ?? entry.Template}' needs an id, a template and an assignTo.");
+        }
+
+        return new SeedQuest(
+            entry.Id,
+            entry.Template,
+            entry.AssignTo,
+            entry.Name,
+            entry.TaskGoal,
+            entry.Cadence,
+            [.. (entry.ActiveDays ?? []).Select(day => ParseDay(day, entry.Id))],
+            entry.DueDay is null ? null : ParseDay(entry.DueDay, entry.Id),
+            entry.DueDayOfMonth,
+            entry.Experience,
+            entry.Reputation,
+            entry.Tokens,
+            string.IsNullOrWhiteSpace(entry.CareCreditTo) ? null : new SkillLineId(entry.CareCreditTo),
+            ParseTime(entry.BonusUntil, entry.Id),
+            entry.Icon);
+    }
+
+    private static DayOfWeek ParseDay(string day, string id) =>
+        Enum.TryParse<DayOfWeek>(day, ignoreCase: true, out var parsed)
+            ? parsed
+            : throw new InvalidOperationException($"Seed quest '{id}' names an unknown day '{day}'.");
+
+    private static TimeOnly? ParseTime(string? time, string id)
+    {
+        if (string.IsNullOrWhiteSpace(time))
+        {
+            return null;
+        }
+
+        return TimeOnly.TryParse(time, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : throw new InvalidOperationException($"Seed quest '{id}' has an unreadable time '{time}'.");
     }
 
     private static QuestTemplate ToTemplate(TemplateEntry entry)
@@ -223,6 +313,30 @@ public static class ContentYaml
         public string? SkillLine { get; set; }
         public string? Cadence { get; set; }
         public string? Tier { get; set; }
+        public string? Icon { get; set; }
+    }
+
+    private sealed class SeedQuestsFile
+    {
+        public List<SeedQuestEntry>? Quests { get; set; }
+    }
+
+    private sealed class SeedQuestEntry
+    {
+        public string? Id { get; set; }
+        public string? Template { get; set; }
+        public string? AssignTo { get; set; }
+        public string? Name { get; set; }
+        public string? TaskGoal { get; set; }
+        public string? Cadence { get; set; }
+        public List<string>? ActiveDays { get; set; }
+        public string? DueDay { get; set; }
+        public int? DueDayOfMonth { get; set; }
+        public int? Experience { get; set; }
+        public int? Reputation { get; set; }
+        public int? Tokens { get; set; }
+        public string? CareCreditTo { get; set; }
+        public string? BonusUntil { get; set; }
         public string? Icon { get; set; }
     }
 

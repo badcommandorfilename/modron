@@ -146,15 +146,13 @@ else
 
     private void ApplyTier(QuestDefinitionId id, string tier)
     {
-        // The two tiers from GAME_DESIGN.md 9.7; custom numbers stay editable.
-        if (tier == "standard")
+        if (string.IsNullOrEmpty(tier))
         {
-            (editXp, editRep, editTokens) = (50, 25, 1);
+            return;
         }
-        else if (tier == "elite")
-        {
-            (editXp, editRep, editTokens) = (120, 80, 3);
-        }
+
+        var rewards = QuestTier.ByName(tier);
+        (editXp, editRep, editTokens) = (rewards.Experience, rewards.Reputation, rewards.Tokens);
     }
 
     private void SaveRewards(QuestDefinitionId id)

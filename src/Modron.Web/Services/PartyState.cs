@@ -108,6 +108,7 @@ public sealed class PartyState
         IEnumerable<AchievementDefinition>? achievementCatalogue = null,
         IEnumerable<LootItem>? lootCatalogue = null,
         IEnumerable<QuestTemplate>? templateCatalogue = null,
+        IEnumerable<SeedQuest>? seedQuests = null,
         Random? random = null)
     {
         achievements.AddRange(achievementCatalogue ?? []);
@@ -123,7 +124,7 @@ public sealed class PartyState
         characters.AddRange([bren, daughter, son, father]);
         LeaderId = bren.Id;
 
-        SeedQuests(bren.Id, daughter.Id, son.Id, father.Id);
+        SeedBoard(seedQuests ?? []);
     }
 
     public event Action? Changed;
@@ -809,76 +810,66 @@ public sealed class PartyState
         characters[index] = updated;
     }
 
-    private void SeedQuests(CharacterId leader, CharacterId child, CharacterId infant, CharacterId elder)
+    /// <summary>Builds the starting board from content/quests/seed-quests.yaml: each entry
+    /// names a template and only the overrides this household needs.</summary>
+    private void SeedBoard(IEnumerable<SeedQuest> seeds)
     {
-        // Mirrored from content/quests/seed-quests.yaml. Keys link seed achievements to quests.
-        void Add(string key, QuestDefinition definition)
+        foreach (var seed in seeds)
         {
+            var template = Templates.FirstOrDefault(candidate => candidate.Id == seed.Template)
+                ?? throw new InvalidOperationException(
+                    $"Seed quest '{seed.Id}' names the unknown template '{seed.Template}'.");
+
+            var tier = QuestTier.ByName(template.Tier);
+
+            var definition = new QuestDefinition(
+                QuestDefinitionId.New(),
+                seed.Name ?? template.Name,
+                seed.TaskGoal ?? template.TaskGoal,
+                AssigneeFor(seed.AssignTo, seed.Id),
+                template.SkillLine,
+                CadenceFor(seed, template),
+                seed.Experience ?? tier.Experience,
+                seed.Reputation ?? tier.Reputation,
+                seed.Tokens ?? tier.Tokens,
+                seed.CareCreditTo,
+                seed.Icon ?? template.Icon,
+                seed.BonusUntil);
+
             quests.Add(definition);
-            questKeys[definition.Id] = key;
+            questKeys[definition.Id] = seed.Id;
         }
-
-        Add("quest-lunchboxes", Quest("Marching Rations", "Pack each lunchbox: sandwich, fruit, snack, filled water bottle", leader,
-            SkillLineCatalogue.Provisioning, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
-            50, 25, 1, null, "lunchbox", new TimeOnly(8, 30)));
-        Add("quest-evening-meal", Quest("Supper for the Company", "Decide tonight's dinner, defrost and prep ingredients, cook and serve", leader,
-            SkillLineCatalogue.Cooking, QuestCadence.EveryDay(), 60, 25, 2, null, "cooking-pot", new TimeOnly(19, 30)));
-        Add("quest-dishes", Quest("Scouring the Cauldrons", "Wash, dry and put away all dishes; wipe down the sink", leader,
-            SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "dishes"));
-        Add("quest-medication-bren", Quest("The Daily Draught", "Take your medication with a glass of water", leader,
-            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(21, 0)));
-        Add("quest-homework", Quest("The Apprentice's Lesson", "Sit with her and finish today's homework sheet together", leader,
-            SkillLineCatalogue.Scholar, QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
-            50, 25, 1, SkillLineCatalogue.Scholar, "book"));
-        Add("quest-groceries", Quest("Provisioning the Expedition", "Buy everything on the standing grocery list", leader,
-            SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 120, 90, 3, null, "basket"));
-        Add("quest-nappies-formula", Quest("Supplies for the Youngest", "Check remaining nappies, formula, zinc cream; buy whatever is low", leader,
-            SkillLineCatalogue.Provisioning, QuestCadence.EveryWeek(DayOfWeek.Saturday), 80, 60, 2, null, "bottle"));
-        Add("quest-waiting-email", Quest("The Unopened Correspondence", "Reply to every email that has waited longer than a day", leader,
-            SkillLineCatalogue.Ledger, QuestCadence.EveryWeek(DayOfWeek.Monday), 100, 90, 3, null, "scroll"));
-        Add("quest-bills", Quest("Settling the Accounts", "Pay every bill in the folder and file the receipts", leader,
-            SkillLineCatalogue.Ledger, QuestCadence.EveryMonth(1), 200, 180, 5, null, "coins"));
-        Add("quest-prescription", Quest("Restocking the Wellbeing", "Order the repeat prescription and book collection at the pharmacy", leader,
-            SkillLineCatalogue.Wellbeing, QuestCadence.EveryMonth(1), 150, 150, 4, null, "mortar"));
-        Add("quest-violin", Quest("Practice the Violin", "Practise violin for ten minutes", child,
-            SkillLineCatalogue.Scholar, QuestCadence.EveryDay(), 50, 25, 1, null, "violin"));
-        Add("quest-tidy-room", Quest("Tidy Your Room", "Toys in the box, clothes in the basket, books on the shelf", child,
-            SkillLineCatalogue.Housekeeping, QuestCadence.EveryDay(), 40, 25, 1, null, "bedroom"));
-        Add("quest-pack-schoolbag", Quest("Pack the Schoolbag", "Homework folder, reading book, hat and water bottle in the bag", child,
-            SkillLineCatalogue.Provisioning,
-            QuestCadence.OnDays(DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday),
-            40, 25, 1, null, "backpack", new TimeOnly(19, 30)));
-        Add("quest-ready-for-school", Quest("Ready for School on Time", "Dressed, breakfast eaten, teeth brushed, shoes on by 08:30", child,
-            SkillLineCatalogue.Scholar,
-            QuestCadence.OnDays(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
-            40, 25, 1, null, "bell", new TimeOnly(8, 30)));
-        Add("quest-feed-and-change", Quest("Tending the Youngest", "Feed Tam and change his nappy", infant,
-            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 40, 25, 1, SkillLineCatalogue.Wellbeing, "cradle"));
-        Add("quest-medication-father", Quest("The Evening Draught", "Give Aldric his evening tablets with a glass of water", elder,
-            SkillLineCatalogue.Wellbeing, QuestCadence.EveryDay(), 30, 25, 1, null, "potion", new TimeOnly(20, 0)));
-
-        // Pick-up quests: anyone may take them. See GAME_DESIGN.md 6.9.
-        Add("quest-taxes", Quest("Slay the Tax Dragon", "Gather income statements and receipts, lodge the yearly tax return", null,
-            SkillLineCatalogue.Ledger, QuestCadence.Once(), 300, 200, 6, null, "dragon"));
-        Add("quest-birthday-present", Quest("The Birthday Offering", "Choose, buy and wrap the birthday present", null,
-            SkillLineCatalogue.Provisioning, QuestCadence.Once(), 150, 100, 3, null, "gift"));
-        Add("quest-clean-oven", Quest("Purge the Blackened Depths", "Remove racks, apply oven cleaner, wait, scrub and wipe clean", null,
-            SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 200, 150, 4, null, "flame"));
-        Add("quest-outgrown-clothes", Quest("The Outgrown Hoard", "Sort outgrown clothes into keep, donate and bin bags", null,
-            SkillLineCatalogue.Housekeeping, QuestCadence.Once(), 150, 100, 3, null, "chest"));
     }
 
-    private static QuestDefinition Quest(
-        string name,
-        string taskGoal,
-        CharacterId? assignedTo,
-        SkillLineId skillLine,
-        QuestCadence cadence,
-        int experience,
-        int reputation,
-        int tokens,
-        SkillLineId? careCreditTo,
-        string iconKey,
-        TimeOnly? bonusUntil = null) =>
-        new(QuestDefinitionId.New(), name, taskGoal, assignedTo, skillLine, cadence, experience, reputation, tokens, careCreditTo, iconKey, bonusUntil);
+    private CharacterId? AssigneeFor(string assignTo, string seedId) => assignTo.ToLowerInvariant() switch
+    {
+        "anyone" => null,
+        "leader" => LeaderId,
+        "child" => FirstWithStage(LifeStage.Child),
+        "infant" => FirstWithStage(LifeStage.Infant),
+        "elder" => FirstWithStage(LifeStage.Elder),
+        _ => throw new InvalidOperationException(
+            $"Seed quest '{seedId}' assigns to '{assignTo}', which is not a role in this party.")
+    };
+
+    private CharacterId FirstWithStage(LifeStage stage) =>
+        characters.First(character => character.LifeStage == stage).Id;
+
+    private static QuestCadence CadenceFor(SeedQuest seed, QuestTemplate template)
+    {
+        var kind = seed.Cadence ?? template.Cadence;
+
+        return kind.ToLowerInvariant() switch
+        {
+            "daily" when !seed.ActiveDays.IsDefaultOrEmpty => QuestCadence.OnDays([.. seed.ActiveDays]),
+            "daily" => QuestCadence.EveryDay(),
+            "weekdays" => QuestCadence.OnDays(
+                DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday),
+            "weekly" => QuestCadence.EveryWeek(seed.DueDay ?? DayOfWeek.Saturday),
+            "monthly" => QuestCadence.EveryMonth(seed.DueDayOfMonth ?? 1),
+            "once" => QuestCadence.Once(),
+            _ => throw new InvalidOperationException(
+                $"Seed quest '{seed.Id}' has the unknown cadence '{kind}'.")
+        };
+    }
 }

@@ -33,7 +33,11 @@ else
 
     @if (lastResult is { } result)
     {
-        <div class="alert alert-success reward-panel">
+        var highlight = Highlight(result);
+
+        <Celebration @key="(1, celebrationId)" Kind="highlight.Kind" Banner="@highlight.Banner" Subtitle="@highlight.Subtitle" />
+
+        <div class="alert alert-success reward-panel" @key="(2, celebrationId)">
             <h5 class="mb-2">✅ @result.QuestName complete!</h5>
             @if (result.ActorName != result.SubjectName)
             {
@@ -133,7 +137,7 @@ else
             @foreach (var entry in board)
             {
                 var track = GameContent.TrackFor(entry.Quest.SkillLine);
-                <tr class="@(entry.CompletedThisPeriod ? "table-success" : "")">
+                <tr class="@(entry.CompletedThisPeriod ? "table-success" : "") @(entry.Quest.Id == lastCompletedId ? "row-complete" : "")" @key="(entry.Quest.Id, celebrationId)">
                     <td style="font-size: 1.5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</td>
                     <td>
                         <strong>@entry.Quest.Name</strong>
@@ -246,6 +250,8 @@ else
     private CompletionResult? lastResult;
     private string? completionError;
     private QuestDefinitionId? delegatingId;
+    private QuestDefinitionId? lastCompletedId;
+    private int celebrationId;
 
     private void Complete(QuestDefinitionId questId)
     {
@@ -254,11 +260,52 @@ else
         try
         {
             lastResult = Party.Complete(questId);
+            lastCompletedId = questId;
+            // A new key restarts the animations even when the same quest is completed again.
+            celebrationId++;
         }
         catch (InvalidOperationException exception)
         {
             completionError = exception.Message;
         }
+    }
+
+    /// <summary>The loudest gain leads the banner; a plain completion gets none.</summary>
+    /// <summary>What the burst says and what colour it is. One cascade, so the
+    /// wording and the colour can never describe different events.</summary>
+    private sealed record CelebrationHighlight(CelebrationKind Kind, string? Banner, string? Subtitle);
+
+    private static CelebrationHighlight Highlight(CompletionResult result)
+    {
+        if (result.CharacterLevelsGained.Length > 0)
+        {
+            return new(CelebrationKind.Level, "LEVEL UP",
+                $"{result.SubjectName} reaches level {result.CharacterLevelsGained[^1]}");
+        }
+
+        if (result.AchievementsAwarded.Length > 0)
+        {
+            return new(CelebrationKind.Achievement, "ACHIEVEMENT", result.AchievementsAwarded[0].Name);
+        }
+
+        if (result.StandingsGained.Length > 0)
+        {
+            return new(CelebrationKind.Standing, result.StandingsGained[^1].Name.ToUpperInvariant(),
+                $"{result.SkillLineName} standing");
+        }
+
+        if (result.SkillLevelsGained.Length > 0)
+        {
+            return new(CelebrationKind.Level, "SKILL UP",
+                $"{result.SkillLineName} level {result.SkillLevelsGained[^1]}");
+        }
+
+        if (result.Loot is { Rarity: LootRarity.Epic or LootRarity.Unique } rare)
+        {
+            return new(CelebrationKind.Achievement, "RARE FIND", rare.Name);
+        }
+
+        return new(CelebrationKind.Quest, null, null);
     }
 
     private void GoToShop() => Navigation.NavigateTo("marketplace");

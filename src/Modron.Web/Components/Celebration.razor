@@ -1,0 +1,35 @@
+@* The fanfare over a completed quest, an achievement or a purchase. Never blocks input.
+   It gathers for a beat before it breaks, so the reward feels earned rather than announced. *@
+
+<div class="celebration @Kind.CssClass() @(Kind.IsMajor() ? "celebrate-major" : "")">
+    <div class="celebration-gather"></div>
+    <div class="celebration-flash"></div>
+    <div class="celebration-ring"></div>
+    @for (var i = 0; i < SparkCount; i++)
+    {
+        <span class="spark" style="--i: @i"></span>
+    }
+    @if (!string.IsNullOrWhiteSpace(Banner))
+    {
+        <div class="fanfare-banner">
+            @Banner
+            @if (!string.IsNullOrWhiteSpace(Subtitle))
+            {
+                <small>@Subtitle</small>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Banner { get; set; }
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    [Parameter]
+    public CelebrationKind Kind { get; set; } = CelebrationKind.Quest;
+
+    private int SparkCount => Kind.IsMajor() ? 14 : 8;
+}

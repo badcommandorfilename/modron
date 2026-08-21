@@ -592,11 +592,6 @@ achievements:
     description: A thirty day streak on your own medication. Everything else is easier because of this one.
     trigger: { kind: questStreak, questKey: quest-medication-bren, value: 30 }
     reward: { tokens: 6, title: The Steady Flame }
-  - id: ach-father-draught-streak-7
-    name: The Elder's Evening
-    description: A seven day streak on the evening draught. He pretends not to count. He counts.
-    trigger: { kind: questStreak, questKey: quest-medication-father, value: 7 }
-    reward: { tokens: 2 }
   - id: ach-infant-care-streak-7
     name: Seven Dawns for the Youngest
     description: A seven day streak of tending the youngest. He will never remember it. You will.

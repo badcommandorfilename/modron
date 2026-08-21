@@ -331,7 +331,7 @@ attempt fails and reports the reason. It does not silently do nothing.
 
 ### 6.6 Bonus windows
 
-A quest may name a time of day, for example "The Daily Draught, before 21:00"
+A quest may name a time of day, for example "As Prescribed, before 21:00"
 or "Pack the schoolbag, before 19:30". The time is a bonus window, never a
 deadline: completing the quest while the window is open grants one extra
 token, the Prepared bonus. A quest completed after the window grants the full
@@ -668,6 +668,22 @@ headings, red action buttons, purple experience bars, blue reputation bars and
 the item-quality colours of section 6.8. It is implemented in plain CSS with no
 component framework, so the markup owes nothing to the theme.
 
+Every reward is announced by a burst that gathers for a beat before it breaks,
+so the moment builds rather than merely fires. The colour names the event
+before a word of it is read, and follows the bars the person already knows:
+
+| Event | Colour |
+| --- | --- |
+| A quest completed | Blue |
+| Something bought at a stall | Green |
+| A standing gained | Teal |
+| An achievement or a rare find | Gold |
+| A level gained, character or skill | Purple, as the experience bars are |
+
+The burst is decoration only. Every number it celebrates is also written in the
+reward panel beneath it, so a person who turns motion off in their system
+settings loses nothing but the movement.
+
 ### 9.1 Party roster, the landing screen
 
 The first screen shows every character in the party as a card. Each card shows
@@ -715,6 +731,20 @@ On completion the screen shows the experience gained, the reputation gained, the
 tokens gained, the skill bar moving, the standing bar moving, and any level or
 standing reached. If the new tokens have made an unlock affordable, the screen
 says so and offers the shop.
+
+The completion is celebrated, not merely reported. Section 1.1.3 of
+[CUSTOMER.md](CUSTOMER.md) is the reason: a finished task gives this person no
+feeling of reward on its own, so the application must supply it. A completion
+fires a burst of light and sparks, the rewards land one after another so the eye
+reads each gain, and the row flashes gold. A level, a standing, an achievement
+or rare loot raises a banner across the screen and throws a larger burst.
+
+Two rules hold the fanfare honest:
+
+1. It never blocks input. The celebration is drawn over the page and cannot be
+   clicked; the next quest can be completed while it plays.
+2. It obeys the reduced motion setting of the operating system. The information
+   stays, the movement stops.
 
 ### 9.4 Reminder panel
 
