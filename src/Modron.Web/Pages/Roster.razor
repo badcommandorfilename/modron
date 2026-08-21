@@ -1,0 +1,56 @@
+@page "/"
+@inject PartyState Party
+@inject NavigationManager Navigation
+
+<PageTitle>Modron — Party Roster</PageTitle>
+
+<h1>The Party</h1>
+<p class="text-muted">Pick a character to see their quest board. Nothing else happens until you do.</p>
+
+<div class="row">
+    @foreach (var character in Party.Characters)
+    {
+        var archetype = Party.ArchetypeOf(character.Class);
+        var open = Party.OpenQuestCount(character.Id);
+        var levelFloor = CharacterCurve.TotalExperienceForLevel(character.Level);
+        var levelCeiling = CharacterCurve.TotalExperienceForLevel(character.Level + 1);
+        var percent = (int)(100.0 * (character.Experience - levelFloor) / (levelCeiling - levelFloor));
+
+        <div class="col-sm-6 col-lg-3 mb-4">
+            <div class="card h-100 roster-card" role="button" @onclick="() => Select(character.Id)">
+                <div class="card-body">
+                    <h5 class="card-title">@character.Name</h5>
+                    <p class="mb-1">@archetype.Name <span class="text-muted">· @character.LifeStage</span></p>
+                    <p class="mb-1"><strong>Level @character.Level</strong> <span class="text-muted">(@character.Experience xp)</span></p>
+                    <div class="progress mb-2" style="height: 8px;" title="@(character.Experience - levelFloor) / @(levelCeiling - levelFloor) to level @(character.Level + 1)">
+                        <div class="progress-bar bg-success" style="width: @(percent)%"></div>
+                    </div>
+                    @if (open > 0)
+                    {
+                        <span class="badge bg-warning text-dark">@open open quest@(open == 1 ? "" : "s") today</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">All done today</span>
+                    }
+                    @if (!character.CanAct)
+                    {
+                        <div class="mt-2 small text-muted">Cannot act — another character completes this board.</div>
+                    }
+                    @foreach (var title in character.Titles)
+                    {
+                        <span class="badge bg-info text-dark mt-2 me-1">@title</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private void Select(CharacterId id)
+    {
+        Party.SelectCharacter(id);
+        Navigation.NavigateTo("board");
+    }
+}

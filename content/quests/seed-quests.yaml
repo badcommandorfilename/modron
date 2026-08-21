@@ -1,0 +1,174 @@
+# Seed quests for a new party. Taken from the real household work in
+# docs/CUSTOMER.md. Names follow the World of Warcraft daily style: short,
+# specific and a little playful, because a chore with a good name gets done.
+#
+# Reward shape follows the real cooking dailies: most grant one token, some grant
+# two. Reputation is 25 for a daily, more for weekly and monthly work.
+
+quests:
+  # Bren, the party leader.
+  - id: quest-lunchboxes
+    name: Marching Rations
+    firstStep: Open the fridge and put four things on the bench
+    assignTo: leader
+    skillLine: provisioning
+    cadence: daily
+    activeDays: [monday, tuesday, wednesday, thursday, friday]
+    experience: 50
+    reputation: 25
+    tokens: 1
+    icon: lunchbox
+
+  - id: quest-evening-meal
+    name: Supper for the Company
+    firstStep: Choose the meal and take the meat out
+    assignTo: leader
+    skillLine: cooking
+    cadence: daily
+    experience: 60
+    reputation: 25
+    tokens: 2
+    icon: cooking-pot
+
+  - id: quest-dishes
+    name: Scouring the Cauldrons
+    firstStep: Fill the sink with hot water
+    assignTo: leader
+    skillLine: housekeeping
+    cadence: daily
+    experience: 40
+    reputation: 25
+    tokens: 1
+    icon: dishes
+
+  - id: quest-medication-bren
+    name: The Daily Draught
+    firstStep: Look at the pill box
+    assignTo: leader
+    skillLine: apothecary
+    cadence: daily
+    experience: 30
+    reputation: 25
+    tokens: 1
+    icon: potion
+
+  - id: quest-homework
+    name: The Apprentice's Lesson
+    firstStep: Sit down at the table with her and open the book
+    assignTo: leader
+    skillLine: scholar
+    cadence: daily
+    activeDays: [monday, tuesday, wednesday, thursday, friday]
+    experience: 50
+    reputation: 25
+    tokens: 1
+    careCreditTo: scholar
+    icon: book
+
+  - id: quest-groceries
+    name: Provisioning the Expedition
+    firstStep: Look at the standing list
+    assignTo: leader
+    skillLine: provisioning
+    cadence: weekly
+    dueDay: saturday
+    experience: 120
+    reputation: 90
+    tokens: 3
+    icon: basket
+
+  - id: quest-nappies-formula
+    name: Supplies for the Youngest
+    firstStep: Count what is left
+    assignTo: leader
+    skillLine: provisioning
+    cadence: weekly
+    dueDay: saturday
+    experience: 80
+    reputation: 60
+    tokens: 2
+    icon: bottle
+
+  - id: quest-waiting-email
+    name: The Unopened Correspondence
+    firstStep: Open the inbox and read one message
+    assignTo: leader
+    skillLine: ledger
+    cadence: weekly
+    dueDay: monday
+    experience: 100
+    reputation: 90
+    tokens: 3
+    icon: scroll
+
+  - id: quest-bills
+    name: Settling the Accounts
+    firstStep: Open the folder
+    assignTo: leader
+    skillLine: ledger
+    cadence: monthly
+    dueDayOfMonth: 1
+    experience: 200
+    reputation: 180
+    tokens: 5
+    icon: coins
+
+  - id: quest-prescription
+    name: Restocking the Apothecary
+    firstStep: Check how many days remain
+    assignTo: leader
+    skillLine: apothecary
+    cadence: monthly
+    dueDayOfMonth: 1
+    experience: 150
+    reputation: 150
+    tokens: 4
+    icon: mortar
+
+  # The daughter, six years old, child life stage. Short names, one picture.
+  - id: quest-violin
+    name: Practice the Violin
+    firstStep: Take the violin out of the case
+    assignTo: child
+    skillLine: scholar
+    cadence: daily
+    experience: 50
+    reputation: 25
+    tokens: 1
+    icon: violin
+
+  - id: quest-tidy-room
+    name: Tidy Your Room
+    firstStep: Put five things away
+    assignTo: child
+    skillLine: housekeeping
+    cadence: daily
+    experience: 40
+    reputation: 25
+    tokens: 1
+    icon: bedroom
+
+  # The son, six months old, infant life stage. Another character always acts.
+  - id: quest-feed-and-change
+    name: Tending the Youngest
+    firstStep: Take him to the changing station
+    assignTo: infant
+    skillLine: apothecary
+    cadence: daily
+    experience: 40
+    reputation: 25
+    tokens: 1
+    careCreditTo: apothecary
+    icon: cradle
+
+  # The father, seventy, elder life stage.
+  - id: quest-medication-father
+    name: The Evening Draught
+    firstStep: Look at the pill box
+    assignTo: elder
+    skillLine: apothecary
+    cadence: daily
+    experience: 30
+    reputation: 25
+    tokens: 1
+    icon: potion

@@ -1,0 +1,21 @@
+# Skill lines for a new party. A skill line groups work of one kind.
+
+skillLines:
+  - id: cooking
+    name: Cooking
+    covers: Preparing meals
+  - id: provisioning
+    name: Provisioning
+    covers: Shopping, stock and lunchboxes
+  - id: housekeeping
+    name: Housekeeping
+    covers: Dishes, laundry and tidying
+  - id: scholar
+    name: Scholar
+    covers: Homework, reading and music practice
+  - id: ledger
+    name: Ledger
+    covers: Bills, email and paperwork
+  - id: apothecary
+    name: Apothecary
+    covers: Medication and care of another person

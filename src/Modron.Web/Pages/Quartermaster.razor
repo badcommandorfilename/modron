@@ -1,0 +1,140 @@
+@page "/quartermaster"
+@inject PartyState Party
+
+<PageTitle>Modron — Quartermaster</PageTitle>
+
+@if (Party.Selected is not { } character)
+{
+    <h1>The Quartermaster</h1>
+    <p>No character is selected. <a href="">Choose one from the roster</a> to browse their rewards.</p>
+}
+else
+{
+    <h1>The Quartermaster — @character.Name</h1>
+    <p class="text-muted">Every reward is shown, locked or not. The next week of work should always have a visible prize.</p>
+
+    <ul class="nav nav-tabs mb-3">
+        @foreach (var track in GameContent.Tracks)
+        {
+            <li class="nav-item">
+                <button class="nav-link @(track.SkillLine == selectedLine ? "active" : "")"
+                        @onclick="() => selectedLine = track.SkillLine">
+                    @track.Icon @GameContent.SkillLineName(track.SkillLine)
+                </button>
+            </li>
+        }
+    </ul>
+
+    var selectedTrack = GameContent.TrackFor(selectedLine);
+    var points = character.ReputationPoints(selectedLine);
+    var standing = character.StandingOn(selectedLine);
+    var next = NextStanding(standing);
+    var tokens = character.TokenBalance(selectedLine);
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <div><strong>@selectedTrack.TrackName</strong> — <span class="badge bg-primary">@standing.Name</span></div>
+                <div>@tokens @(tokens == 1 ? selectedTrack.TokenName : selectedTrack.TokenPlural) held</div>
+            </div>
+            @if (next is not null)
+            {
+                var floor = standing.PointsToEnter;
+                var percent = (int)(100.0 * (points - floor) / (next.PointsToEnter - floor));
+                <div class="progress mt-2" style="height: 10px;">
+                    <div class="progress-bar bg-primary" style="width: @(percent)%"></div>
+                </div>
+                <div class="small text-muted mt-1">@points / @next.PointsToEnter reputation to @next.Name</div>
+            }
+            else
+            {
+                <div class="small text-muted mt-1">@points reputation — the track is mastered.</div>
+            }
+        </div>
+    </div>
+
+    @if (purchaseMessage is not null)
+    {
+        <div class="alert @(purchaseSucceeded ? "alert-success" : "alert-warning")">@purchaseMessage</div>
+    }
+
+    @foreach (var tier in ReputationLadder.Default.Standings)
+    {
+        var unlocks = Party.QuartermasterTab(character.Id, selectedLine)
+            .Where(view => view.Unlock.RequiredStanding == tier)
+            .ToList();
+
+        if (unlocks.Count == 0)
+        {
+            continue;
+        }
+
+        <h5 class="mt-3">@tier.Name</h5>
+        <div class="row">
+            @foreach (var view in unlocks)
+            {
+                <div class="col-sm-6 col-lg-4 mb-3">
+                    <div class="card h-100 @(view.State == UnlockAvailability.Owned ? "border-success" : view.State == UnlockAvailability.Affordable ? "border-primary" : "")">
+                        <div class="card-body">
+                            <h6 class="card-title">@GameContent.UnlockIcon(view.Unlock.Kind) @view.Unlock.Name</h6>
+                            <p class="small text-muted mb-2">@view.Unlock.Description</p>
+                            <div class="small mb-2">@view.Unlock.Kind · @view.Unlock.Cost @(view.Unlock.Cost == 1 ? selectedTrack.TokenName : selectedTrack.TokenPlural)</div>
+                            @if (view.MissingPrerequisites.Length > 0)
+                            {
+                                <div class="small text-muted mb-2">Requires first: @string.Join(", ", view.MissingPrerequisites)</div>
+                            }
+                            @switch (view.State)
+                            {
+                                case UnlockAvailability.Owned:
+                                    <span class="badge bg-success">Owned@(view.OwnedCount > 1 ? $" ×{view.OwnedCount}" : "")</span>
+                                    break;
+                                case UnlockAvailability.Affordable:
+                                    @if (view.OwnedCount > 0)
+                                    {
+                                        <span class="badge bg-success me-2">Held ×@view.OwnedCount</span>
+                                    }
+                                    <button class="btn btn-primary btn-sm" @onclick="() => Buy(view.Unlock.Id)">Unlock</button>
+                                    break;
+                                case UnlockAvailability.TokensShort:
+                                    <span class="badge bg-warning text-dark">Needs @view.TokensShort more @(view.TokensShort == 1 ? selectedTrack.TokenName : selectedTrack.TokenPlural)</span>
+                                    break;
+                                case UnlockAvailability.StandingTooLow:
+                                    <span class="badge bg-secondary">Needs the @view.Unlock.RequiredStanding.Name standing</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private SkillLineId selectedLine = SkillLineCatalogue.Cooking;
+    private string? purchaseMessage;
+    private bool purchaseSucceeded;
+
+    private void Buy(UnlockId unlockId)
+    {
+        if (Party.Selected is not { } character)
+        {
+            return;
+        }
+
+        try
+        {
+            var unlock = Party.BuyUnlock(character.Id, unlockId);
+            purchaseSucceeded = true;
+            purchaseMessage = $"{unlock.Name} unlocked!";
+        }
+        catch (UnlockRefusedException refused)
+        {
+            purchaseSucceeded = false;
+            purchaseMessage = refused.Message;
+        }
+    }
+
+    private static Standing? NextStanding(Standing current) =>
+        ReputationLadder.Default.Standings.FirstOrDefault(standing => standing.Rank == current.Rank + 1);
+}

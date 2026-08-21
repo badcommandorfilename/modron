@@ -1,0 +1,49 @@
+@page "/reminders"
+@inject PartyState Party
+
+<PageTitle>Modron — Reminders</PageTitle>
+
+<h1>Reminders</h1>
+<p class="text-muted">Everything still open across the whole party, for @Party.Today.ToString("dddd d MMMM").</p>
+
+@{
+    var reminders = Party.Reminders();
+    var late = reminders.Where(entry => entry.IsLate).ToList();
+    var due = reminders.Where(entry => !entry.IsLate).ToList();
+}
+
+<h4 class="text-danger">Late</h4>
+@if (late.Count == 0)
+{
+    <p class="text-muted">Nothing is late. Well held.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var entry in late)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@GameContent.QuestIcon(entry.Quest.IconKey) <strong>@entry.Quest.Name</strong> — @entry.CharacterName</span>
+                <span class="badge bg-danger">Late</span>
+            </li>
+        }
+    </ul>
+}
+
+<h4>Due today</h4>
+@if (due.Count == 0)
+{
+    <p class="text-muted">The board is clear for today.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var entry in due)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@GameContent.QuestIcon(entry.Quest.IconKey) <strong>@entry.Quest.Name</strong> — @entry.CharacterName</span>
+                <span class="badge bg-warning text-dark">Due today</span>
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,78 @@
+# Apothecary unlocks. Medication, health and the care of the infant and the elder.
+# This track carries the highest stakes, so its rewards protect the routine.
+
+skillLine: apothecary
+
+unlocks:
+  - id: apothecary-same-place
+    name: "Method: Always the Same Place"
+    kind: recipe
+    standing: neutral
+    cost: 2
+    description: Medication lives in one place, next to a thing you touch every morning.
+
+  - id: apothecary-a-weekly-box
+    name: A Weekly Pill Box
+    kind: component
+    standing: neutral
+    cost: 4
+    description: Required by the tracking methods. One glance shows whether today is done.
+
+  - id: apothecary-nappy-station
+    name: A Stocked Changing Station
+    kind: component
+    standing: neutral
+    cost: 4
+    description: Required by the infant care methods. Everything within one arm's reach.
+
+  - id: apothecary-sunday-refill
+    name: "Method: The Sunday Refill"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    requires: [apothecary-a-weekly-box]
+    description: Fill the box every Sunday. One task replaces seven decisions.
+
+  - id: apothecary-repeat-prescription
+    name: "Method: Order Before the Last Week"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    description: Order the repeat when a week remains, not when the box is empty.
+
+  - id: apothecary-light-sleeper
+    name: Light Sleeper
+    kind: enhancement
+    standing: honored
+    cost: 8
+    effect: apothecaryRemindersFirst
+    description: The reminder panel shows Apothecary quests before all others.
+
+  - id: apothecary-an-hour-of-sleep
+    name: An Hour of Sleep
+    kind: consumable
+    standing: honored
+    cost: 6
+    description: Another adult takes the night feed. Earned, and the household honours it.
+
+  - id: apothecary-appointment-chain
+    name: "Method: Book the Next One Before Leaving"
+    kind: recipe
+    standing: revered
+    cost: 8
+    description: The next appointment is made before you leave the current one.
+
+  - id: apothecary-iron-stomach
+    name: Iron Stomach
+    kind: enhancement
+    standing: revered
+    cost: 10
+    effect: apothecaryCareCreditBonus
+    description: Care work for another character grants one extra reputation.
+
+  - id: apothecary-the-shepherd
+    name: The Shepherd's Lantern
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: A portrait border. Nobody in this household was left behind.

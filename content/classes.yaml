@@ -1,0 +1,88 @@
+# Character classes. A class is the identity the person chooses. It never
+# restricts what a character may do. It favours two skill lines, which grant one
+# extra reputation, and it orders the quartermaster by what the class wants.
+
+classes:
+  - id: sentinel
+    name: The Sentinel
+    role: The unshakable wall
+    duties: Holds the frontline and keeps watch. Makes sure that others can work without fear of ambush or hazard.
+    favours: [housekeeping, apothecary]
+    wants: [enhancement, component]
+
+  - id: paragon
+    name: The Paragon
+    role: The inspiring ideal
+    duties: Leads by example, draws the pressure, and holds the values of the group steady.
+    favours: [housekeeping, scholar]
+    wants: [cosmetic, recipe]
+
+  - id: shepherd
+    name: The Shepherd
+    role: The keeper of the flock
+    duties: Guards the health and the spirit of the party through hard journeys. Nobody is left behind.
+    favours: [apothecary, cooking]
+    wants: [recipe, consumable]
+
+  - id: catalyst
+    name: The Catalyst
+    role: The force multiplier
+    duties: Sets up advantage, makes openings, and raises what the others already do well.
+    favours: [provisioning, ledger]
+    wants: [component, consumable]
+
+  - id: warden
+    name: The Warden
+    role: The sanctuary builder
+    duties: Secures safe places to rest and recover, and holds the ground around them.
+    favours: [housekeeping, provisioning]
+    wants: [cosmetic, enhancement]
+
+  - id: scholar
+    name: The Scholar
+    role: The seeker of truth
+    duties: Reads what others cannot, finds the weakness, and turns knowledge into an advantage.
+    favours: [scholar, ledger]
+    wants: [recipe, enhancement]
+
+  - id: artisan
+    name: The Artisan
+    role: The master creator
+    duties: Keeps the gear working, builds what is missing, and gets past the physical barrier.
+    favours: [cooking, housekeeping]
+    wants: [recipe, component]
+
+  - id: seer
+    name: The Seer
+    role: The reader of fate
+    duties: Sees the unseen, spots the illusion, and senses the danger before it lands.
+    favours: [scholar, apothecary]
+    wants: [enhancement, cosmetic]
+
+  - id: pathfinder
+    name: The Pathfinder
+    role: The waymaker
+    duties: Guides the group through wild country or crowded streets, forages, and opens the escape route.
+    favours: [provisioning, cooking]
+    wants: [component, recipe]
+
+  - id: phantom
+    name: The Phantom
+    role: The unseen hand
+    duties: Does the high stakes work without drawing attention, and gathers what others cannot reach.
+    favours: [housekeeping, ledger]
+    wants: [consumable, cosmetic]
+
+  - id: herald
+    name: The Herald
+    role: The envoy and orator
+    duties: Commands the social encounter, brokers the alliance, and turns a hostile room.
+    favours: [ledger, scholar]
+    wants: [cosmetic, recipe]
+
+  - id: strategist
+    name: The Strategist
+    role: The mastermind
+    duties: Plans the approach, the logistics and the fallback before the party moves.
+    favours: [ledger, provisioning]
+    wants: [enhancement, component]

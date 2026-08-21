@@ -1,0 +1,71 @@
+# Scholar unlocks. Learning, for the adult and for the child. The daughter's
+# violin practice and reading live on this track.
+
+skillLine: scholar
+
+unlocks:
+  - id: scholar-five-minute-start
+    name: "Method: The Five Minute Start"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: Sit down and do five minutes. Stopping after five is allowed.
+
+  - id: scholar-reading-together
+    name: "Method: Reading Together"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: One book, one chapter, every night.
+
+  - id: scholar-sticker-chart
+    name: A Sheet of Stars
+    kind: cosmetic
+    standing: neutral
+    cost: 2
+    description: Stars shown on the child board. Small, immediate, and it works.
+
+  - id: scholar-quiet-corner
+    name: A Quiet Corner
+    kind: component
+    standing: friendly
+    cost: 4
+    description: Required by the longer practice methods.
+
+  - id: scholar-scales-daily
+    name: "Method: Scales Before Songs"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    requires: [scholar-quiet-corner]
+    description: Ten minutes of scales, then the piece she actually wants to play.
+
+  - id: scholar-choose-the-quest
+    name: Choose Tomorrow's Quest
+    kind: consumable
+    standing: honored
+    cost: 5
+    description: The child picks one quest for the household tomorrow. Enormously motivating.
+
+  - id: scholar-quick-study
+    name: Quick Study
+    kind: enhancement
+    standing: honored
+    cost: 8
+    effect: scholarReputationBonus
+    description: The Study grants one extra reputation for each quest.
+
+  - id: scholar-performance
+    name: "Method: A Performance for the Family"
+    kind: recipe
+    standing: revered
+    cost: 8
+    requires: [scholar-scales-daily]
+    description: One piece, played to everyone, on a chosen date.
+
+  - id: scholar-the-loremaster
+    name: The Loremaster
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: A title and a portrait border. Knowledge, earned slowly.

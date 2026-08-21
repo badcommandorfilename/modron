@@ -1,0 +1,64 @@
+# Provisioning unlocks. The gathering counterpart of cooking: stock, supply and
+# the lunchboxes. Rewards lean towards components and consumables.
+
+skillLine: provisioning
+
+unlocks:
+  - id: provisioning-weekly-list
+    name: "Method: The Standing List"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: One list that lives on the fridge and is never written from scratch again.
+
+  - id: provisioning-lunchbox-rotation
+    name: "Method: A Five Day Lunchbox Rotation"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: Five plans, so the morning needs no decision.
+
+  - id: provisioning-good-containers
+    name: Good Containers
+    kind: component
+    standing: friendly
+    cost: 4
+    description: Required by the batch cooking methods.
+
+  - id: provisioning-batch-cook
+    name: "Method: Batch Cook on Sunday"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    requires: [provisioning-good-containers]
+    description: Cook once, eat four times. The single best return on an hour.
+
+  - id: provisioning-deep-pantry
+    name: Deep Pantry
+    kind: enhancement
+    standing: honored
+    cost: 8
+    effect: provisioningTokenBonus
+    description: Every fifth Provisioning quest grants one extra Forager's Mark.
+
+  - id: provisioning-delivery-slot
+    name: A Grocery Delivery
+    kind: consumable
+    standing: honored
+    cost: 5
+    description: Skip the shop this week. Earned, so it does not feel like giving up.
+
+  - id: provisioning-month-of-meals
+    name: "Method: A Month of Meals, Planned"
+    kind: recipe
+    standing: revered
+    cost: 8
+    requires: [provisioning-batch-cook]
+    description: Four weeks of plans, so a bad week cannot break the food.
+
+  - id: provisioning-full-larder
+    name: The Full Larder
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: A shown banner on the party page. The household never runs short.

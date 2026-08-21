@@ -1,0 +1,115 @@
+# Cooking unlocks. The recipe chain is the heart of this track: it teaches a real
+# skill, from a weeknight meal to a meal worth inviting people to.
+
+skillLine: cooking
+
+unlocks:
+  # Tier 1, Neutral. Anybody can do these. The point is to start.
+  - id: cooking-recipe-scrambled-eggs
+    name: "Recipe: Scrambled Eggs"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: Low heat, constant stirring, off the heat before it looks done.
+
+  - id: cooking-recipe-tomato-pasta
+    name: "Recipe: Simple Tomato Pasta"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: Garlic, tinned tomatoes, salt, time. The base of a hundred meals.
+
+  - id: cooking-sharpened-knife
+    name: A Sharpened Knife
+    kind: component
+    standing: neutral
+    cost: 4
+    description: Required by the recipes that ask for real knife work.
+
+  # Tier 2, Friendly. The work has become a habit.
+  - id: cooking-recipe-roast-chicken
+    name: "Recipe: Roast Chicken and Vegetables"
+    kind: recipe
+    standing: friendly
+    cost: 3
+    requires: [cooking-recipe-scrambled-eggs]
+    description: One tray, one hour, leftovers for tomorrow.
+
+  - id: cooking-recipe-fresh-bread
+    name: "Recipe: Fresh Bread"
+    kind: recipe
+    standing: friendly
+    cost: 3
+    description: Flour, water, salt, yeast. The house smells like an achievement.
+
+  - id: cooking-rare-spices
+    name: Rare Spices
+    kind: component
+    standing: friendly
+    cost: 5
+    description: Required by the tier 4 recipes.
+
+  # Tier 3, Honored. The work is reliable.
+  - id: cooking-recipe-slow-roast-lamb
+    name: "Recipe: Slow Roast Lamb"
+    kind: recipe
+    standing: honored
+    cost: 5
+    requires: [cooking-recipe-roast-chicken]
+    description: Four hours at a low temperature. Almost no work, enormous result.
+
+  - id: cooking-recipe-risotto
+    name: "Recipe: Risotto from Scratch"
+    kind: recipe
+    standing: honored
+    cost: 5
+    requires: [cooking-sharpened-knife]
+    description: Twenty minutes of stirring. A lesson in patience that tastes good.
+
+  - id: cooking-takeaway-voucher
+    name: A Takeaway Voucher
+    kind: consumable
+    standing: honored
+    cost: 6
+    description: A night off from cooking, earned rather than taken. The household honours it.
+
+  # Tier 4, Revered. The work is a strength.
+  - id: cooking-recipe-fresh-pasta
+    name: "Recipe: Fresh Pasta by Hand"
+    kind: recipe
+    standing: revered
+    cost: 8
+    requires: [cooking-recipe-risotto, cooking-rare-spices]
+    description: Eggs and flour and hands. The dish that makes people ask how.
+
+  - id: cooking-recipe-whole-fish
+    name: "Recipe: Whole Fish, Filleted and Pan Fried"
+    kind: recipe
+    standing: revered
+    cost: 8
+    requires: [cooking-sharpened-knife]
+    description: The fishing skill made real. Buy it whole, break it down, cook it well.
+
+  - id: cooking-steady-hands
+    name: Steady Hands
+    kind: enhancement
+    standing: revered
+    cost: 10
+    effect: cookingReputationBonus
+    description: The Kitchen grants one extra reputation for each quest.
+
+  # Tier 5, Exalted. The long chase, in the shape of the Chef's Hat.
+  - id: cooking-recipe-three-course
+    name: "Recipe: A Three Course Meal for Guests"
+    kind: recipe
+    standing: exalted
+    cost: 12
+    requires: [cooking-recipe-fresh-pasta, cooking-recipe-slow-roast-lamb]
+    description: Timed, plated, served. The birthday dinner, cooked by you.
+
+  - id: cooking-chefs-hat
+    name: The Chef's Hat
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: Worn on the character portrait. The mark of the household cook.

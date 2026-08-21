@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Modron.Api/Modron.Api.csproj" />
+    <Project Path="src/Modron.Application/Modron.Application.csproj" />
+    <Project Path="src/Modron.Contracts/Modron.Contracts.csproj" />
+    <Project Path="src/Modron.Domain/Modron.Domain.csproj" />
+    <Project Path="src/Modron.Infrastructure.Content/Modron.Infrastructure.Content.csproj" />
+    <Project Path="src/Modron.Infrastructure.InMemory/Modron.Infrastructure.InMemory.csproj" />
+    <Project Path="src/Modron.Web/Modron.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Modron.Api.Tests/Modron.Api.Tests.csproj" />
+    <Project Path="tests/Modron.Application.Tests/Modron.Application.Tests.csproj" />
+    <Project Path="tests/Modron.Domain.Tests/Modron.Domain.Tests.csproj" />
+    <Project Path="tests/Modron.Infrastructure.Content.Tests/Modron.Infrastructure.Content.Tests.csproj" />
+    <Project Path="tests/Modron.Persistence.ContractTests/Modron.Persistence.ContractTests.csproj" />
+    <Project Path="tests/Modron.Web.Tests/Modron.Web.Tests.csproj" />
+  </Folder>
+</Solution>

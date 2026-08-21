@@ -1,0 +1,74 @@
+@page "/create"
+@inject PartyState Party
+@inject NavigationManager Navigation
+
+<PageTitle>Modron — New Character</PageTitle>
+
+<h1>Create a Character</h1>
+<p class="text-muted">Pick a name, then a class from the gallery, then a life stage. The class is the identity; the life stage only sets what the application allows.</p>
+
+<div class="mb-3" style="max-width: 24rem;">
+    <label for="name" class="form-label">Name</label>
+    <input id="name" type="text" class="form-control" @bind="name" @bind:event="oninput" placeholder="Who joins the party?" />
+</div>
+
+<h4>Class</h4>
+<div class="row mb-3">
+    @foreach (var archetype in CharacterClassCatalogue.Seed)
+    {
+        <div class="col-sm-6 col-lg-4 mb-3">
+            <div class="card h-100 class-card @(archetype.Id == selectedClass ? "border-primary shadow" : "")"
+                 role="button" @onclick="() => selectedClass = archetype.Id">
+                <div class="card-body">
+                    <h6 class="card-title mb-1">@archetype.Name</h6>
+                    <p class="small fst-italic mb-1">@archetype.Role</p>
+                    <p class="small mb-2">@archetype.Duties</p>
+                    <div>
+                        @foreach (var line in archetype.FavouredSkillLines)
+                        {
+                            <span class="badge bg-secondary me-1">@GameContent.TrackFor(line).Icon @GameContent.SkillLineName(line)</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mb-3" style="max-width: 24rem;">
+    <label for="lifestage" class="form-label">Life stage</label>
+    <select id="lifestage" class="form-select" @bind="lifeStage">
+        <option value="@LifeStage.Adult">Adult — full screen, can act</option>
+        <option value="@LifeStage.Elder">Elder — full screen, larger text</option>
+        <option value="@LifeStage.Child">Child — simple picture board</option>
+        <option value="@LifeStage.Infant">Infant — another character acts</option>
+    </select>
+</div>
+
+<button class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(name))" @onclick="Create">Create Character</button>
+
+@if (error is not null)
+{
+    <div class="alert alert-danger mt-3">@error</div>
+}
+
+@code {
+    private string name = "";
+    private CharacterClassId selectedClass = CharacterClassCatalogue.Sentinel;
+    private LifeStage lifeStage = LifeStage.Adult;
+    private string? error;
+
+    private void Create()
+    {
+        try
+        {
+            var created = Party.CreateCharacter(name, selectedClass, lifeStage);
+            Party.SelectCharacter(created.Id);
+            Navigation.NavigateTo("");
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+    }
+}

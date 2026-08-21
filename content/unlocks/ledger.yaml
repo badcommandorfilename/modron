@@ -1,0 +1,71 @@
+# Ledger unlocks. Bills, email and paperwork: the work that is avoided most.
+# Rewards here are deliberately generous, because the first step is the hardest.
+
+skillLine: ledger
+
+unlocks:
+  - id: ledger-open-the-envelope
+    name: "Method: Open the Envelope"
+    kind: recipe
+    standing: neutral
+    cost: 2
+    description: Open it and read it. No action required today. That is the whole method.
+
+  - id: ledger-one-email
+    name: "Method: One Email, Three Lines"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: Three lines is a complete reply. A perfect reply that is never sent is worth nothing.
+
+  - id: ledger-a-single-folder
+    name: A Single Folder
+    kind: component
+    standing: neutral
+    cost: 4
+    description: Required by the paperwork methods. Everything goes in one place.
+
+  - id: ledger-bill-calendar
+    name: "Method: The Bill Calendar"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    requires: [ledger-a-single-folder]
+    description: Every due date in one place, with a reminder three days early.
+
+  - id: ledger-automatic-payments
+    name: "Method: Automate What Repeats"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    description: A bill that pays itself cannot be forgotten. Set it up once.
+
+  - id: ledger-someone-else-calls
+    name: Delegate One Call
+    kind: consumable
+    standing: honored
+    cost: 6
+    description: Another adult in the household makes the difficult phone call.
+
+  - id: ledger-clear-desk
+    name: Clear Desk
+    kind: enhancement
+    standing: honored
+    cost: 8
+    effect: ledgerStreakShield
+    description: A missed Ledger period reduces the streak by half rather than to zero.
+
+  - id: ledger-annual-review
+    name: "Method: The Annual Review"
+    kind: recipe
+    standing: revered
+    cost: 8
+    requires: [ledger-bill-calendar]
+    description: One hour a year on every subscription and every rate.
+
+  - id: ledger-the-steward
+    name: The Steward
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: A title and a portrait border. Nothing is late any more.

@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+artifacts/
+publish/
+*.log
+.terraform/
+*.tfstate
+*.tfstate.backup

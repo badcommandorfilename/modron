@@ -1,0 +1,63 @@
+# Housekeeping unlocks. Repeated maintenance work. Rewards lean towards
+# enhancements and cosmetics, because the work itself is never finished.
+
+skillLine: housekeeping
+
+unlocks:
+  - id: housekeeping-ten-minute-reset
+    name: "Method: The Ten Minute Reset"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: One room, ten minutes, a timer. Starting is the whole problem.
+
+  - id: housekeeping-one-touch
+    name: "Method: One Touch Handling"
+    kind: recipe
+    standing: neutral
+    cost: 3
+    description: The thing goes where it lives, not on the nearest flat surface.
+
+  - id: housekeeping-right-tools
+    name: The Right Tools
+    kind: component
+    standing: friendly
+    cost: 4
+    description: Required by the deep clean methods.
+
+  - id: housekeeping-evening-round
+    name: "Method: The Evening Round"
+    kind: recipe
+    standing: friendly
+    cost: 5
+    description: Fifteen minutes before bed, so the morning starts clean.
+
+  - id: housekeeping-clean-slate
+    name: A Clean Slate
+    kind: consumable
+    standing: honored
+    cost: 6
+    description: One missed Housekeeping day is forgiven and the streak survives.
+
+  - id: housekeeping-deep-clean
+    name: "Method: The Seasonal Deep Clean"
+    kind: recipe
+    standing: honored
+    cost: 5
+    requires: [housekeeping-right-tools]
+    description: One room, properly, four times a year.
+
+  - id: housekeeping-house-in-order
+    name: House in Order
+    kind: enhancement
+    standing: revered
+    cost: 10
+    effect: housekeepingStreakShield
+    description: A missed Housekeeping period reduces the streak by half rather than to zero.
+
+  - id: housekeeping-the-sanctuary
+    name: The Sanctuary
+    kind: cosmetic
+    standing: exalted
+    cost: 25
+    description: A shown banner on the party page. This house is a place to rest.

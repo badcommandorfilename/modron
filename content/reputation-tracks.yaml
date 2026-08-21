@@ -1,0 +1,51 @@
+# Reputation tracks, one for each skill line.
+# Standings and thresholds follow the World of Warcraft shape, scaled so that a
+# household reaches Exalted on one track in about a season.
+
+standings:
+  - id: neutral
+    name: Neutral
+    pointsToEnter: 0
+    meaning: The work is new
+  - id: friendly
+    name: Friendly
+    pointsToEnter: 300
+    meaning: The work is becoming a habit
+  - id: honored
+    name: Honored
+    pointsToEnter: 900
+    meaning: The work is reliable
+  - id: revered
+    name: Revered
+    pointsToEnter: 2100
+    meaning: The work is a strength
+  - id: exalted
+    name: Exalted
+    pointsToEnter: 4500
+    meaning: The work is mastered
+
+tracks:
+  - skillLine: cooking
+    name: The Kitchen
+    tokenName: Chef's Mark
+    tokenPlural: Chef's Marks
+  - skillLine: provisioning
+    name: The Larder
+    tokenName: Forager's Mark
+    tokenPlural: Forager's Marks
+  - skillLine: housekeeping
+    name: The Household
+    tokenName: Warden's Mark
+    tokenPlural: Warden's Marks
+  - skillLine: scholar
+    name: The Study
+    tokenName: Scholar's Mark
+    tokenPlural: Scholar's Marks
+  - skillLine: ledger
+    name: The Counting House
+    tokenName: Steward's Mark
+    tokenPlural: Steward's Marks
+  - skillLine: apothecary
+    name: The Infirmary
+    tokenName: Healer's Mark
+    tokenPlural: Healer's Marks

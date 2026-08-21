@@ -1,0 +1,187 @@
+@page "/board"
+@inject PartyState Party
+@inject NavigationManager Navigation
+
+<PageTitle>Modron — Quest Board</PageTitle>
+
+@if (Party.Selected is not { } character)
+{
+    <h1>Quest Board</h1>
+    <p>No character is selected. <a href="">Choose one from the roster</a> to see their board.</p>
+}
+else
+{
+    var board = Party.BoardFor(character.Id);
+    var isChild = character.UsesSimpleBoard;
+
+    <h1>@(isChild ? $"{character.Name}'s Quests" : $"Quest Board — {character.Name}")</h1>
+
+    @if (!character.CanAct)
+    {
+        <div class="alert alert-info">
+            @character.Name cannot act. <strong>@Party.Leader.Name</strong> completes these quests, and the care work is rewarded on both characters.
+        </div>
+    }
+
+    @if (lastResult is { } result)
+    {
+        <div class="alert alert-success reward-panel">
+            <h5 class="mb-2">✅ @result.QuestName complete!</h5>
+            @if (result.ActorName != result.SubjectName)
+            {
+                <div class="small mb-1">@result.ActorName acted for @result.SubjectName.</div>
+            }
+            <div>
+                <span class="badge bg-success me-1">+@result.Experience xp @result.SkillLineName</span>
+                <span class="badge bg-primary me-1">+@(result.Reputation + result.FavouredBonus) reputation@(result.FavouredBonus > 0 ? " (class bonus +1)" : "")</span>
+                <span class="badge bg-warning text-dark me-1">+@result.Tokens @result.TokenName@(result.StreakBonus > 0 ? $" (streak bonus +{result.StreakBonus})" : "")</span>
+                <span class="badge bg-danger">🔥 Streak @result.StreakLength</span>
+            </div>
+            @foreach (var level in result.SkillLevelsGained)
+            {
+                <div class="mt-1 fw-bold">🎉 @result.SkillLineName skill reached level @level!</div>
+            }
+            @foreach (var level in result.CharacterLevelsGained)
+            {
+                <div class="mt-1 fw-bold">🏆 @result.SubjectName reached level @level!</div>
+            }
+            @foreach (var standing in result.StandingsGained)
+            {
+                <div class="mt-1 fw-bold">⭐ @result.SkillLineName standing rose to @standing.Name!</div>
+            }
+            @if (result.CareCreditSkillName is { } care)
+            {
+                <div class="mt-1">💞 @result.ActorName earned the same experience and reputation in @care as care credit.</div>
+            }
+            @if (result.NewlyAffordable.Length > 0)
+            {
+                <hr class="my-2" />
+                <div class="fw-bold">Your work has earned the right to buy:</div>
+                @foreach (var unlock in result.NewlyAffordable)
+                {
+                    <div>@GameContent.UnlockIcon(unlock.Kind) @unlock.Name</div>
+                }
+                <button class="btn btn-sm btn-outline-success mt-2" @onclick="GoToShop">Open the Quartermaster</button>
+            }
+        </div>
+    }
+
+    @if (completionError is not null)
+    {
+        <div class="alert alert-warning">@completionError</div>
+    }
+
+    @if (isChild)
+    {
+        <div class="row">
+            @foreach (var entry in board.Take(3))
+            {
+                <div class="col-12 col-md-4 mb-4">
+                    <div class="card text-center h-100 child-quest @(entry.CompletedThisPeriod ? "bg-light" : "")">
+                        <div class="card-body">
+                            <div style="font-size: 5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</div>
+                            <h4>@ShortName(entry.Quest.Name)</h4>
+                            @if (entry.CompletedThisPeriod)
+                            {
+                                <div style="font-size: 3rem;">🌟</div>
+                            }
+                            else
+                            {
+                                <button class="btn btn-success btn-lg w-100 py-3" style="font-size: 1.5rem;"
+                                        @onclick="() => Complete(entry.Quest.Id)">
+                                    Done!
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Quest</th>
+                    <th>First step</th>
+                    <th>Skill line</th>
+                    <th>Reward</th>
+                    <th>Streak</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in board)
+                {
+                    var track = GameContent.TrackFor(entry.Quest.SkillLine);
+                    <tr class="@(entry.CompletedThisPeriod ? "table-success" : "")">
+                        <td style="font-size: 1.5rem;">@GameContent.QuestIcon(entry.Quest.IconKey)</td>
+                        <td>
+                            <strong>@entry.Quest.Name</strong>
+                            <div class="small text-muted">@CadenceLabel(entry.Quest.Cadence)</div>
+                        </td>
+                        <td class="small">@entry.Quest.FirstStep</td>
+                        <td>@GameContent.SkillLineName(entry.Quest.SkillLine)</td>
+                        <td class="small">
+                            @entry.Quest.ExperienceReward xp · @entry.Quest.ReputationReward rep · @entry.Quest.TokenReward @(entry.Quest.TokenReward == 1 ? track.TokenName : track.TokenPlural)
+                        </td>
+                        <td>
+                            @if (entry.Streak.Length > 0)
+                            {
+                                <span class="badge bg-danger">🔥 @entry.Streak.Length</span>
+                            }
+                        </td>
+                        <td>
+                            @if (entry.CompletedThisPeriod)
+                            {
+                                <span class="badge bg-success">Complete</span>
+                            }
+                            else
+                            {
+                                <button class="btn btn-primary btn-sm" @onclick="() => Complete(entry.Quest.Id)">Complete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private CompletionResult? lastResult;
+    private string? completionError;
+
+    private void Complete(QuestDefinitionId questId)
+    {
+        completionError = null;
+
+        try
+        {
+            lastResult = Party.Complete(questId);
+        }
+        catch (InvalidOperationException exception)
+        {
+            completionError = exception.Message;
+        }
+    }
+
+    private void GoToShop() => Navigation.NavigateTo("quartermaster");
+
+    private static string ShortName(string name)
+    {
+        var words = name.Split(' ');
+        return words.Length <= 4 ? name : string.Join(' ', words.Take(4));
+    }
+
+    private static string CadenceLabel(QuestCadence cadence) => cadence.Kind switch
+    {
+        CadenceKind.Daily when cadence.ActiveDays.IsEmpty => "Daily",
+        CadenceKind.Daily => "Daily, " + string.Join(", ", cadence.ActiveDays.OrderBy(d => d).Select(d => d.ToString()[..3])),
+        CadenceKind.Weekly => $"Weekly, due {cadence.DueDayOfWeek}",
+        CadenceKind.Monthly => $"Monthly, due day {cadence.DueDayOfMonth}",
+        _ => "Once"
+    };
+}
